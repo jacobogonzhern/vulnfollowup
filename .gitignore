@@ -1,0 +1,31 @@
+# Java / Maven / Gradle
+target/
+build/
+*.class
+.gradle/
+
+# Node (cliente web)
+node_modules/
+dist/
+
+# Android
+local.properties
+*.apk
+*.aab
+captures/
+
+# Entornos y secretos (nunca subir contraseñas ni tokens)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/
+
+# IDEs y sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
