@@ -5,3 +5,4 @@ Registro de cada uso de herramientas de IA durante el proyecto: qué herramienta
 | Fecha | Herramienta | Para qué la usamos | Qué revisamos o corregimos |
 |---|---|---|---|
 | 2026-10-20 | Claude (Anthropic) | Plan de trabajo del proyecto y creación de la estructura inicial del repositorio (carpetas, .gitignore, plantillas de README, decisiones y esta declaración) | Revisión de la estructura frente al apartado 12.3 del enunciado |
+| 2026-10-24 | Claude (Anthropic) | Guía paso a paso del esqueleto del backend (A02); descompresión del proyecto de Spring Initializr, cambio de versión de Maven en el wrapper, creación del `.env` y redacción del README y de las decisiones | La configuración de `docker-compose.yml` y `application.yml` la hizo el equipo siguiendo la guía, y comprobó el arranque con `/actuator/health` |
