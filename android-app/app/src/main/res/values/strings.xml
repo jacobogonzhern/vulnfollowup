@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">VulnFollowUp</string>
+    <string name="home_empty">Todavía no hay contenido disponible.</string>
+    <string name="open_about">Acerca de VulnFollowUp</string>
+    <string name="about_title">Acerca de VulnFollowUp</string>
+    <string name="about_description">Seguimiento de vulnerabilidades.</string>
+    <string name="backend_pending">La conexión con el servicio estará disponible más adelante.</string>
+    <string name="back_home">Volver al inicio</string>
+</resources>

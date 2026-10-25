@@ -1,0 +1,74 @@
+package com.vulnfollowup.android.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.vulnfollowup.android.R
+
+// Centralizo los nombres para evitar rutas distintas por un error al escribirlas.
+private object Routes {
+    const val HOME = "home"
+    const val ABOUT = "about"
+}
+
+@Composable
+fun VulnFollowUpApp(appViewModel: AppViewModel = viewModel()) {
+    // Creo el controlador que gestiona los destinos y su pila de navegación.
+    val navController = rememberNavController()
+    // Observo el estado respetando el ciclo de vida de la pantalla.
+    val state by appViewModel.uiState.collectAsStateWithLifecycle()
+    // Aplico el espacio de las barras del sistema para que no tapen el contenido.
+    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+        // Empiezo en Inicio y uso Acerca de para demostrar la navegación sin adelantar el login.
+        NavHost(navController, startDestination = Routes.HOME, modifier = Modifier.padding(innerPadding)) {
+            composable(Routes.HOME) {
+                SkeletonScreen(stringResource(R.string.app_name), stringResource(R.string.home_empty)) {
+                    // Evito duplicar el destino si ya está en lo alto de la pila.
+                    Button(onClick = { navController.navigate(Routes.ABOUT) { launchSingleTop = true } }) {
+                        Text(stringResource(R.string.open_about))
+                    }
+                }
+            }
+            composable(Routes.ABOUT) {
+                SkeletonScreen(stringResource(R.string.about_title), stringResource(R.string.about_description)) {
+                    if (!state.backendConfigured) Text(stringResource(R.string.backend_pending))
+                    // Retiro el destino actual: vuelvo al inicio sin crear otra copia.
+                    TextButton(onClick = { navController.popBackStack() }) {
+                        Text(stringResource(R.string.back_home))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SkeletonScreen(title: String, message: String, content: @Composable () -> Unit) {
+    // Comparto la disposición básica y permito desplazar el contenido en pantallas pequeñas.
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        Text(title, style = MaterialTheme.typography.headlineMedium)
+        Text(message, style = MaterialTheme.typography.bodyLarge)
+        content()
+    }
+}
