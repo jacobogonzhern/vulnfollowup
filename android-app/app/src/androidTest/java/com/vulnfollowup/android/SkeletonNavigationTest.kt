@@ -42,4 +42,3 @@ class SkeletonNavigationTest {
         compose.onNodeWithText("Todavía no hay contenido disponible.").assertIsDisplayed()
     }
 }
-

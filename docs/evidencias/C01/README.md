@@ -73,7 +73,7 @@ La primera ejecución de las pruebas instrumentadas falló en Espresso 3.5.1 con
 - Arranque y navegación manual comprobados; capturas reales guardadas.
 - Comentarios en primera persona añadidos a Activity, ViewModel, navegación, Retrofit y pruebas.
 
-Los resultados detallados están en `resumen-validacion.json`, `gradle-resultados.log`, los XML de JUnit y el informe de lint. Las capturas del IDE muestran la aplicación ejecutándose junto al código y el resultado de compilación. El test además guarda capturas del dispositivo en la carpeta externa de la app; las capturas de dispositivo no se han recuperado a este paquete.
+Los resultados detallados están en `resumen-validacion.json`, `gradle-validacion.txt`, los XML de JUnit y el informe de lint. Las capturas del IDE muestran la aplicación ejecutándose junto al código y el resultado de compilación. El test además guarda capturas del dispositivo en la carpeta externa de la app; las capturas de dispositivo no se han recuperado a este paquete.
 
 Limitaciones: no se ha repetido en API 26, móvil físico ni máquina limpia; no se ha probado consumo de una API real porque A06 sigue pendiente. El APK es debug, no una entrega de distribución firmada.
 
@@ -115,4 +115,4 @@ He revisado la estructura del repositorio clonado y la guía de trabajo del equi
 
 ## Integración en el repositorio
 
-Las verificaciones anteriores se ejecutaron en el proyecto original de Android Studio. La copia incorporada conserva los mismos archivos Kotlin, recursos y configuración Gradle; no se presenta como una segunda ejecución en otra máquina. El script de verificación adapta solamente la ubicación de las evidencias a la estructura del equipo. No se copian local.properties, cachés, archivos del IDE ni APK al historial Git.
+Las verificaciones anteriores se ejecutaron en el proyecto original de Android Studio. La copia incorporada conserva los mismos archivos Kotlin, recursos y configuración Gradle, con normalización de líneas en blanco al final de dos archivos; no se presenta como una segunda ejecución en otra máquina. El script de verificación adapta solamente la ubicación de las evidencias a la estructura del equipo. No se copian local.properties, cachés, archivos del IDE ni APK al historial Git.
