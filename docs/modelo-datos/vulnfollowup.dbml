@@ -1,0 +1,130 @@
+// VulnFollowUp · Modelo de datos (A01)
+// Pegar en https://dbdiagram.io para ver el diagrama y exportarlo a PNG.
+
+Project VulnFollowUp {
+  database_type: 'PostgreSQL'
+  Note: 'Plataforma para gestionar y priorizar vulnerabilidades. Proyecto intermodular 2.º DAM.'
+}
+
+// ---------- Usuarios y roles ----------
+Table role {
+  id smallint [pk]
+  name varchar(10) [unique, not null, note: 'ADMIN, ANALYST, VIEWER']
+}
+
+Table app_user {
+  id bigint [pk, increment]
+  username varchar(50) [unique, not null]
+  password_hash varchar(100) [not null, note: 'BCrypt, nunca la contraseña en claro']
+  full_name varchar(100) [not null]
+  email varchar(120) [unique, not null]
+  role_id smallint [not null, ref: > role.id]
+  active boolean [not null, default: true]
+  created_at timestamp [not null, default: `now()`]
+}
+
+// ---------- Proveedores TIC (SGE) ----------
+Table ict_provider {
+  id bigint [pk, increment]
+  name varchar(120) [unique, not null]
+  service varchar(150) [not null, note: 'Servicio que presta: hosting, pasarela de pago...']
+  criticality varchar(5) [not null, note: 'ALTA, MEDIA, BAJA']
+  contract_ref varchar(50)
+  contract_end date
+  next_review_date date [not null, note: 'Si ya ha pasado, el proveedor queda EN RIESGO']
+  contact_name varchar(100)
+  contact_email varchar(120)
+  active boolean [not null, default: true]
+}
+
+// ---------- Activos ----------
+Table asset {
+  id bigint [pk, increment]
+  name varchar(120) [unique, not null]
+  type varchar(20) [not null, note: 'API, SERVIDOR, BASE_DATOS, APLICACION_WEB, OTRO']
+  owner varchar(100) [not null, note: 'Persona o equipo responsable del activo']
+  environment varchar(4) [not null, note: 'PROD, PRE, DEV']
+  status varchar(8) [not null, default: 'ACTIVE', note: 'ACTIVE, INACTIVE (desactivar, no borrar)']
+  internet_exposed boolean [not null, default: false]
+  provider_id bigint [ref: > ict_provider.id, note: 'Proveedor TIC que lo presta (opcional)']
+  created_at timestamp [not null, default: `now()`]
+  updated_at timestamp [not null, default: `now()`]
+}
+
+// ---------- Vulnerabilidades ----------
+Table vulnerability {
+  id bigint [pk, increment]
+  identifier varchar(30) [unique, not null, note: 'CVE-AAAA-NNNN o interno VFU-NNNN']
+  title varchar(200) [not null]
+  description text [not null]
+  published_date date
+  status varchar(25) [not null, default: 'ABIERTA', note: 'ABIERTA, PENDIENTE_REMEDIACION, RESUELTA, CERRADA']
+  assignee_id bigint [ref: > app_user.id, note: 'Responsable de remediarla']
+  target_date date [note: 'Fecha objetivo de remediación']
+  created_by bigint [not null, ref: > app_user.id]
+  created_at timestamp [not null, default: `now()`]
+  updated_at timestamp [not null, default: `now()`]
+  version integer [not null, default: 0, note: 'Bloqueo optimista (@Version): evita que dos analistas se pisen']
+}
+
+Table vulnerability_reference {
+  id bigint [pk, increment]
+  vulnerability_id bigint [not null, ref: > vulnerability.id]
+  url varchar(500) [not null]
+}
+
+// Relación N:M: una vulnerabilidad afecta a varios activos y un activo puede tener varias vulnerabilidades
+Table vulnerability_asset {
+  vulnerability_id bigint [ref: > vulnerability.id]
+  asset_id bigint [ref: > asset.id]
+  indexes {
+    (vulnerability_id, asset_id) [pk]
+  }
+}
+
+// Historial de valoraciones CVSS: solo una es la vigente
+Table cvss_assessment {
+  id bigint [pk, increment]
+  vulnerability_id bigint [not null, ref: > vulnerability.id]
+  cvss_version varchar(3) [not null, note: '3.1 o 4.0']
+  vector varchar(200) [not null, note: 'CVSS:3.1/AV:N/AC:L/...']
+  base_score numeric(3,1) [not null, note: 'Entre 0.0 y 10.0']
+  severity varchar(8) [not null, note: 'NINGUNA, BAJA, MEDIA, ALTA, CRITICA. Coherente con base_score (CHECK)']
+  is_current boolean [not null, default: true, note: 'Solo una vigente por vulnerabilidad (índice único parcial)']
+  assessed_by bigint [not null, ref: > app_user.id]
+  assessed_at timestamp [not null, default: `now()`]
+}
+
+// ---------- Remediación y trazabilidad ----------
+Table remediation_comment {
+  id bigint [pk, increment]
+  vulnerability_id bigint [not null, ref: > vulnerability.id]
+  author_id bigint [not null, ref: > app_user.id]
+  comment text [not null]
+  evidence varchar(500) [note: 'Evidencia breve: enlace, captura, referencia al parche']
+  status_from varchar(25) [note: 'Si el comentario acompaña un cambio de estado']
+  status_to varchar(25)
+  created_at timestamp [not null, default: `now()`]
+}
+
+Table audit_log {
+  id bigint [pk, increment]
+  user_id bigint [ref: > app_user.id]
+  action varchar(30) [not null, note: 'LOGIN, CREATE, UPDATE, STATUS_CHANGE, IMPORT...']
+  entity varchar(30) [not null, note: 'ASSET, VULNERABILITY, PROVIDER...']
+  entity_id bigint
+  details text
+  created_at timestamp [not null, default: `now()`]
+}
+
+Table import_job {
+  id bigint [pk, increment]
+  file_name varchar(200) [not null]
+  status varchar(10) [not null, note: 'PENDIENTE, EN_CURSO, COMPLETADA, FALLIDA']
+  total_records integer
+  imported_records integer
+  errors text [note: 'Informe de errores en JSON: registro y motivo']
+  started_by bigint [not null, ref: > app_user.id]
+  started_at timestamp [not null, default: `now()`]
+  finished_at timestamp
+}
