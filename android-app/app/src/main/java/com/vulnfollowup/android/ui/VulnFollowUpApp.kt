@@ -30,18 +30,26 @@ private object Routes {
 }
 
 @Composable
-fun VulnFollowUpApp(appViewModel: AppViewModel = viewModel()) {
+fun VulnFollowUpApp(appViewModel: AppViewModel = viewModel(), loginViewModel: LoginViewModel = viewModel()) {
+    val login by loginViewModel.uiState.collectAsStateWithLifecycle()
     // Creo el controlador que gestiona los destinos y su pila de navegación.
     val navController = rememberNavController()
     // Observo el estado respetando el ciclo de vida de la pantalla.
     val state by appViewModel.uiState.collectAsStateWithLifecycle()
     // Aplico el espacio de las barras del sistema para que no tapen el contenido.
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-        // Empiezo en Inicio y uso Acerca de para demostrar la navegación sin adelantar el login.
-        NavHost(navController, startDestination = Routes.HOME, modifier = Modifier.padding(innerPadding)) {
+        // Protejo la navegación de Inicio y Acerca de con el estado de sesión.
+        // Muestro el formulario antes de crear cualquier destino de la sesión.
+        if (login.user == null) {
+            androidx.compose.foundation.layout.Box(Modifier.padding(innerPadding)) {
+                LoginScreen(login, loginViewModel::usernameChanged, loginViewModel::passwordChanged, loginViewModel::submit)
+            }
+        } else NavHost(navController, startDestination = Routes.HOME, modifier = Modifier.padding(innerPadding)) {
             composable(Routes.HOME) {
                 SkeletonScreen(stringResource(R.string.app_name), stringResource(R.string.home_empty)) {
                     // Evito duplicar el destino si ya está en lo alto de la pila.
+                    Text(stringResource(R.string.session_user, login.user?.username.orEmpty(), login.user?.role.orEmpty()))
+                    TextButton(onClick = { loginViewModel.logout() }) { Text(stringResource(R.string.logout)) }
                     Button(onClick = { navController.navigate(Routes.ABOUT) { launchSingleTop = true } }) {
                         Text(stringResource(R.string.open_about))
                     }
