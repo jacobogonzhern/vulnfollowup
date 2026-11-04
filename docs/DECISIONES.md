@@ -20,3 +20,4 @@ Cada decisión importante del proyecto, con las alternativas que descartamos y p
 | 2026-10-24 | Referencias de cada vulnerabilidad en `vulnerability_reference` | Todas las URL en un texto separadas por comas | Un campo con varios valores rompe la 1FN y no se puede consultar bien |
 | 2026-10-24 | Columna `version` en `vulnerability` para bloqueo optimista | Bloqueo pesimista o `synchronized` | Evita que dos analistas se pisen sin bloquear la tabla, y funciona aunque haya varias instancias del backend |
 | 2026-10-24 | Los activos y usuarios se desactivan, no se borran | Borrado físico | Se conserva el historial de vulnerabilidades y la auditoría |
+| 2026-11-04 | C04: JSON compatible con ImportRecord; proveedores por nombre y resolución posterior del ID real | CSV; IDs de proveedor fijos; modificar el importador | Respeto el contrato A06, represento la relación N:M y preparo datos reproducibles sin adelantar A10. |

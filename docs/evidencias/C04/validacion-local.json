@@ -1,0 +1,22 @@
+{
+  "providers": 3,
+  "assets": 5,
+  "validRecords": 25,
+  "validErrors": 0,
+  "negativeFixtureErrors": [
+    {
+      "record": 7,
+      "field": "severity"
+    },
+    {
+      "record": 15,
+      "field": "baseScore"
+    },
+    {
+      "record": 22,
+      "field": "assetNames"
+    }
+  ],
+  "result": "PASS",
+  "backendImportTest": "PENDING_A10"
+}

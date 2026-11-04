@@ -1,0 +1,434 @@
+[
+  {
+    "identifier": "VFU-0001",
+    "title": "Hallazgo sintético de prueba 01",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "API de pagos demo",
+      "Servidor de aplicaciones demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "baseScore": 9.8,
+    "severity": "CRITICA",
+    "status": "ABIERTA",
+    "references": [
+      "https://example.test/hallazgos/1"
+    ]
+  },
+  {
+    "identifier": "VFU-0002",
+    "title": "Hallazgo sintético de prueba 02",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Servidor de aplicaciones demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+    "baseScore": 8.8,
+    "severity": "ALTA",
+    "status": "PENDIENTE_REMEDIACION",
+    "references": [
+      "https://example.test/hallazgos/2"
+    ]
+  },
+  {
+    "identifier": "VFU-0003",
+    "title": "Hallazgo sintético de prueba 03",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Base de datos demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+    "baseScore": 6.5,
+    "severity": "MEDIA",
+    "status": "RESUELTA",
+    "references": [
+      "https://example.test/hallazgos/3"
+    ]
+  },
+  {
+    "identifier": "VFU-0004",
+    "title": "Hallazgo sintético de prueba 04",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Portal web demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:L/I:N/A:N",
+    "baseScore": 2.2,
+    "severity": "BAJA",
+    "status": "CERRADA",
+    "references": [
+      "https://example.test/hallazgos/4"
+    ]
+  },
+  {
+    "identifier": "VFU-0005",
+    "title": "Hallazgo sintético de prueba 05",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Servicio interno demo",
+      "API de pagos demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+    "baseScore": 0.0,
+    "severity": "NINGUNA",
+    "status": "ABIERTA",
+    "references": [
+      "https://example.test/hallazgos/5"
+    ]
+  },
+  {
+    "identifier": "VFU-0006",
+    "title": "Hallazgo sintético de prueba 06",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "API de pagos demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "baseScore": 9.8,
+    "severity": "CRITICA",
+    "status": "PENDIENTE_REMEDIACION",
+    "references": [
+      "https://example.test/hallazgos/6"
+    ]
+  },
+  {
+    "identifier": "VFU-0007",
+    "title": "Hallazgo sintético de prueba 07",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Servidor de aplicaciones demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+    "baseScore": 8.8,
+    "severity": "BAJA",
+    "status": "RESUELTA",
+    "references": [
+      "https://example.test/hallazgos/7"
+    ]
+  },
+  {
+    "identifier": "VFU-0008",
+    "title": "Hallazgo sintético de prueba 08",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Base de datos demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+    "baseScore": 6.5,
+    "severity": "MEDIA",
+    "status": "CERRADA",
+    "references": [
+      "https://example.test/hallazgos/8"
+    ]
+  },
+  {
+    "identifier": "VFU-0009",
+    "title": "Hallazgo sintético de prueba 09",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Portal web demo",
+      "Servicio interno demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:L/I:N/A:N",
+    "baseScore": 2.2,
+    "severity": "BAJA",
+    "status": "ABIERTA",
+    "references": [
+      "https://example.test/hallazgos/9"
+    ]
+  },
+  {
+    "identifier": "VFU-0010",
+    "title": "Hallazgo sintético de prueba 10",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Servicio interno demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+    "baseScore": 0.0,
+    "severity": "NINGUNA",
+    "status": "PENDIENTE_REMEDIACION",
+    "references": [
+      "https://example.test/hallazgos/10"
+    ]
+  },
+  {
+    "identifier": "VFU-0011",
+    "title": "Hallazgo sintético de prueba 11",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "API de pagos demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "baseScore": 9.8,
+    "severity": "CRITICA",
+    "status": "RESUELTA",
+    "references": [
+      "https://example.test/hallazgos/11"
+    ]
+  },
+  {
+    "identifier": "VFU-0012",
+    "title": "Hallazgo sintético de prueba 12",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Servidor de aplicaciones demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+    "baseScore": 8.8,
+    "severity": "ALTA",
+    "status": "CERRADA",
+    "references": [
+      "https://example.test/hallazgos/12"
+    ]
+  },
+  {
+    "identifier": "VFU-0013",
+    "title": "Hallazgo sintético de prueba 13",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Base de datos demo",
+      "Portal web demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+    "baseScore": 6.5,
+    "severity": "MEDIA",
+    "status": "ABIERTA",
+    "references": [
+      "https://example.test/hallazgos/13"
+    ]
+  },
+  {
+    "identifier": "VFU-0014",
+    "title": "Hallazgo sintético de prueba 14",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Portal web demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:L/I:N/A:N",
+    "baseScore": 2.2,
+    "severity": "BAJA",
+    "status": "PENDIENTE_REMEDIACION",
+    "references": [
+      "https://example.test/hallazgos/14"
+    ]
+  },
+  {
+    "identifier": "VFU-0015",
+    "title": "Hallazgo sintético de prueba 15",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Servicio interno demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+    "baseScore": 11.0,
+    "severity": "NINGUNA",
+    "status": "RESUELTA",
+    "references": [
+      "https://example.test/hallazgos/15"
+    ]
+  },
+  {
+    "identifier": "VFU-0016",
+    "title": "Hallazgo sintético de prueba 16",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "API de pagos demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "baseScore": 9.8,
+    "severity": "CRITICA",
+    "status": "CERRADA",
+    "references": [
+      "https://example.test/hallazgos/16"
+    ]
+  },
+  {
+    "identifier": "VFU-0017",
+    "title": "Hallazgo sintético de prueba 17",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Servidor de aplicaciones demo",
+      "Base de datos demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+    "baseScore": 8.8,
+    "severity": "ALTA",
+    "status": "ABIERTA",
+    "references": [
+      "https://example.test/hallazgos/17"
+    ]
+  },
+  {
+    "identifier": "VFU-0018",
+    "title": "Hallazgo sintético de prueba 18",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Base de datos demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+    "baseScore": 6.5,
+    "severity": "MEDIA",
+    "status": "PENDIENTE_REMEDIACION",
+    "references": [
+      "https://example.test/hallazgos/18"
+    ]
+  },
+  {
+    "identifier": "VFU-0019",
+    "title": "Hallazgo sintético de prueba 19",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Portal web demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:L/I:N/A:N",
+    "baseScore": 2.2,
+    "severity": "BAJA",
+    "status": "RESUELTA",
+    "references": [
+      "https://example.test/hallazgos/19"
+    ]
+  },
+  {
+    "identifier": "VFU-0020",
+    "title": "Hallazgo sintético de prueba 20",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Servicio interno demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+    "baseScore": 0.0,
+    "severity": "NINGUNA",
+    "status": "CERRADA",
+    "references": [
+      "https://example.test/hallazgos/20"
+    ]
+  },
+  {
+    "identifier": "VFU-0021",
+    "title": "Hallazgo sintético de prueba 21",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "API de pagos demo",
+      "Servidor de aplicaciones demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "baseScore": 9.8,
+    "severity": "CRITICA",
+    "status": "ABIERTA",
+    "references": [
+      "https://example.test/hallazgos/21"
+    ]
+  },
+  {
+    "identifier": "VFU-0022",
+    "title": "Hallazgo sintético de prueba 22",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Activo que no existe"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+    "baseScore": 8.8,
+    "severity": "ALTA",
+    "status": "PENDIENTE_REMEDIACION",
+    "references": [
+      "https://example.test/hallazgos/22"
+    ]
+  },
+  {
+    "identifier": "VFU-0023",
+    "title": "Hallazgo sintético de prueba 23",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Base de datos demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+    "baseScore": 6.5,
+    "severity": "MEDIA",
+    "status": "RESUELTA",
+    "references": [
+      "https://example.test/hallazgos/23"
+    ]
+  },
+  {
+    "identifier": "VFU-0024",
+    "title": "Hallazgo sintético de prueba 24",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Portal web demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:L/I:N/A:N",
+    "baseScore": 2.2,
+    "severity": "BAJA",
+    "status": "CERRADA",
+    "references": [
+      "https://example.test/hallazgos/24"
+    ]
+  },
+  {
+    "identifier": "VFU-0025",
+    "title": "Hallazgo sintético de prueba 25",
+    "description": "Dato ficticio para validar la importación y los filtros; no es una vulnerabilidad real.",
+    "publishedDate": "2026-10-26",
+    "assetNames": [
+      "Servicio interno demo",
+      "API de pagos demo"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+    "baseScore": 0.0,
+    "severity": "NINGUNA",
+    "status": "ABIERTA",
+    "references": [
+      "https://example.test/hallazgos/25"
+    ]
+  }
+]

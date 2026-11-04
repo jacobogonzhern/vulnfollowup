@@ -1,0 +1,20 @@
+[
+  {
+    "record": 7,
+    "identifier": "VFU-0007",
+    "field": "severity",
+    "reason": "BAJA no corresponde a 8.8; debe ser ALTA"
+  },
+  {
+    "record": 15,
+    "identifier": "VFU-0015",
+    "field": "baseScore",
+    "reason": "11.0 está fuera de 0..10 y no coincide con el vector"
+  },
+  {
+    "record": 22,
+    "identifier": "VFU-0022",
+    "field": "assetNames",
+    "reason": "El activo referenciado no existe"
+  }
+]
