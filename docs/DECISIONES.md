@@ -20,3 +20,4 @@ Cada decisión importante del proyecto, con las alternativas que descartamos y p
 | 2026-10-24 | Referencias de cada vulnerabilidad en `vulnerability_reference` | Todas las URL en un texto separadas por comas | Un campo con varios valores rompe la 1FN y no se puede consultar bien |
 | 2026-10-24 | Columna `version` en `vulnerability` para bloqueo optimista | Bloqueo pesimista o `synchronized` | Evita que dos analistas se pisen sin bloquear la tabla, y funciona aunque haya varias instancias del backend |
 | 2026-10-24 | Los activos y usuarios se desactivan, no se borran | Borrado físico | Se conserva el historial de vulnerabilidades y la auditoría |
+| 2026-11-04 | C05: BPMN documental con pool, tres carriles y decisión exclusiva; regla de riesgo tomada de A06 | Flujograma genérico; motor de procesos; ampliar permisos de ANALYST | Distingo responsabilidades, conservo fuente editable y no adelanto A12. Revisión semántica del equipo pendiente. |
