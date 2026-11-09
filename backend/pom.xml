@@ -38,6 +38,12 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
 		</dependency>
+		<!-- Swagger / OpenAPI (springdoc 3.x es la línea compatible con Spring Boot 4) -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>3.2.0</version>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-flyway</artifactId>
@@ -88,6 +94,21 @@
 	</dependencies>
 
 	<build>
+		<resources>
+			<!-- Recursos normales del backend -->
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+			<!-- El contrato de la API (A06) se copia a static/ para que Swagger UI lo sirva en /openapi.yaml.
+			     Así solo hay una copia del contrato: docs/api/openapi.yaml -->
+			<resource>
+				<directory>${project.basedir}/../docs/api</directory>
+				<includes>
+					<include>openapi.yaml</include>
+				</includes>
+				<targetPath>static</targetPath>
+			</resource>
+		</resources>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>

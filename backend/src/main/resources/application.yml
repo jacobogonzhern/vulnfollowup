@@ -22,3 +22,13 @@ management:
     web:
       exposure:
         include: health,info
+
+# Swagger UI: http://localhost:8080/swagger-ui/index.html
+springdoc:
+  swagger-ui:
+    urls:
+      - name: Contrato API (A06)
+        url: /openapi.yaml
+      - name: API implementada
+        url: /v3/api-docs
+    urls-primary-name: Contrato API (A06)

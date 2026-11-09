@@ -21,6 +21,7 @@ Internal platform to manage and prioritise vulnerabilities. Intermodular project
 3. Start the database: `docker compose up -d` and wait until `docker compose ps` shows `healthy`.
 4. Run the backend from `backend/`: `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`) or from IntelliJ (`BackendApplication`).
 5. Check that the service is running: http://localhost:8080/actuator/health returns `{"status":"UP"}`.
+6. API documentation (Swagger UI): http://localhost:8080/swagger-ui/index.html. The API contract is `docs/api/openapi.yaml`.
 
 ## Configuration
 
