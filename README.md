@@ -17,7 +17,7 @@ Internal platform to manage and prioritise vulnerabilities. Intermodular project
 ## Installation
 
 1. Clone the repository.
-2. Copy `.env.example` to `.env` in the root folder and set your own password. The `.env` file is never committed.
+2. Copy `.env.example` to `.env` in the root folder and set your own database password and your own random `JWT_SECRET` (at least 32 characters). The `.env` file is never committed.
 3. Start the database: `docker compose up -d` and wait until `docker compose ps` shows `healthy`.
 4. Run the backend from `backend/`: `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`) or from IntelliJ (`BackendApplication`).
 5. Check that the service is running: http://localhost:8080/actuator/health returns `{"status":"UP"}`.
@@ -35,12 +35,41 @@ All settings are read from environment variables (`.env` file). No real password
 | `DB_USER` | Database user | `vulnfollowup` |
 | `DB_PASSWORD` | Database password | *(your own)* |
 | `SERVER_PORT` | Port of the REST API | `8080` |
+| `JWT_SECRET` | Secret used to sign the login tokens (JWT). At least 32 characters, random, and different on every computer. The backend refuses to start if it is shorter. Never commit it. | *(your own)* |
 
 The database schema is created by Flyway migrations (`backend/src/main/resources/db/migration`). Hibernate only validates it (`ddl-auto: validate`).
 
 ## Usage
 
+### Log in
+
+Most endpoints need a token. Log in to get one (it lasts 1 hour) and send it in every request as `Authorization: Bearer <token>`:
+
+```bash
+curl -X POST http://localhost:8080/api/auth/login -H "Content-Type: application/json" -d '{"username":"analyst1","password":"<password from the table below>"}'
+```
+
+In Swagger UI: call `POST /api/auth/login`, copy the `token` from the response, press **Authorize**, paste it and try `GET /api/auth/me`.
+
+Public endpoints (no token): the login, Swagger (`/swagger-ui/**`, `/v3/api-docs/**`, `/openapi.yaml`) and `/actuator/health`.
+
+| Role | Can do |
+|---|---|
+| `VIEWER` | Read only |
+| `ANALYST` | Read, create and edit assets and vulnerabilities |
+| `ADMIN` | Everything, including ICT providers and imports |
+
+Without a valid token the API answers `401`; with a valid token but a role that cannot do the action it answers `403`. Both use the `ErrorResponse` format of the API contract.
+
 ## Test users
+
+These users are created by the migration `V2__usuarios_de_prueba.sql` (only the BCrypt hash is stored in the database). **For development only: never use these passwords in a real environment.**
+
+| Username | Role | Password |
+|---|---|---|
+| `admin1` | `ADMIN` | `CFmpqf9LL3JZxd` |
+| `analyst1` | `ANALYST` | `mTbKBzgbvcKkNB` |
+| `viewer1` | `VIEWER` | `KL2Z4YNLVk4fLQ` |
 
 ## Project structure
 
