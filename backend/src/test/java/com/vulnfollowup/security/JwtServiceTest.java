@@ -26,9 +26,12 @@ class JwtServiceTest {
         JwtService jwtService = new JwtService(SECRET, 60);
         String token = jwtService.generateToken("viewer1", RoleName.VIEWER);
 
-        // Se cambia la última letra de la firma: la firma ya no coincide
-        char last = token.charAt(token.length() - 1);
-        String manipulado = token.substring(0, token.length() - 1) + (last == 'A' ? 'B' : 'A');
+        // Se cambia la PRIMERA letra de la firma (la última de base64 lleva bits de relleno y a veces
+        // el cambio no altera la firma, lo que hacía el test intermitente).
+        int inicioFirma = token.lastIndexOf('.') + 1;
+        char primera = token.charAt(inicioFirma);
+        String manipulado = token.substring(0, inicioFirma) + (primera == 'A' ? 'B' : 'A')
+                + token.substring(inicioFirma + 1);
 
         assertThrows(JwtException.class, () -> jwtService.extractUsername(manipulado));
     }
