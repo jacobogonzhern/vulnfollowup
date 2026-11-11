@@ -2,7 +2,11 @@ package com.vulnfollowup.controller;
 
 import com.vulnfollowup.dto.ErrorDetail;
 import com.vulnfollowup.dto.ErrorResponse;
+import com.vulnfollowup.exception.DuplicateResourceException;
+import com.vulnfollowup.exception.InvalidReferenceException;
+import com.vulnfollowup.exception.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -51,6 +55,33 @@ public class ApiExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleUnreadable(HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, "El cuerpo de la petición no es un JSON válido", request);
+    }
+
+    /** El recurso pedido no existe: 404. */
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    /**
+     * Valor único repetido (nombre de activo): 409. DataIntegrityViolationException cubre el caso de dos
+     * altas simultáneas con el mismo nombre, que solo detecta el UNIQUE de la base de datos.
+     */
+    @ExceptionHandler({DuplicateResourceException.class, DataIntegrityViolationException.class})
+    public ResponseEntity<ErrorResponse> handleConflict(Exception ex, HttpServletRequest request) {
+        String message = ex instanceof DuplicateResourceException
+                ? ex.getMessage()
+                : "La operación entra en conflicto con datos existentes";
+        return build(HttpStatus.CONFLICT, message, request);
+    }
+
+    /** Un campo apunta a algo que no existe (providerId): 400 con el campo en details. */
+    @ExceptionHandler(InvalidReferenceException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidReference(InvalidReferenceException ex,
+                                                                HttpServletRequest request) {
+        ErrorResponse body = ErrorResponse.of(HttpStatus.BAD_REQUEST, "Datos no válidos",
+                request.getRequestURI(), List.of(new ErrorDetail(ex.getField(), ex.getMessage())));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String message, HttpServletRequest request) {
