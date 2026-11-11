@@ -17,6 +17,12 @@ spring:
 server:
   port: ${SERVER_PORT:8080}
 
+# Seguridad (A05). La clave secreta NO se escribe aquí: se lee del .env (variable JWT_SECRET).
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-minutes: 60
+
 management:
   endpoints:
     web:
