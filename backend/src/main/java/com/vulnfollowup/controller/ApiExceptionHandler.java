@@ -4,9 +4,13 @@ import com.vulnfollowup.dto.ErrorDetail;
 import com.vulnfollowup.dto.ErrorResponse;
 import com.vulnfollowup.exception.DuplicateResourceException;
 import com.vulnfollowup.exception.InvalidReferenceException;
+import com.vulnfollowup.exception.InvalidStateTransitionException;
 import com.vulnfollowup.exception.ResourceNotFoundException;
+import com.vulnfollowup.exception.ValidationFailedException;
+import com.vulnfollowup.exception.VersionConflictException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -73,6 +77,31 @@ public class ApiExceptionHandler {
                 ? ex.getMessage()
                 : "La operación entra en conflicto con datos existentes";
         return build(HttpStatus.CONFLICT, message, request);
+    }
+
+    /**
+     * La versión del cliente no es la de la base de datos: 409. ObjectOptimisticLockingFailureException cubre
+     * el caso de dos peticiones simultáneas que pasan la comprobación a la vez y chocan en el UPDATE (@Version).
+     */
+    @ExceptionHandler({VersionConflictException.class, ObjectOptimisticLockingFailureException.class})
+    public ResponseEntity<ErrorResponse> handleVersionConflict(HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, VersionConflictException.MESSAGE, request);
+    }
+
+    /** Datos que rompen una regla de negocio (CVSS incoherente, activo inactivo...): 400 con details. */
+    @ExceptionHandler(ValidationFailedException.class)
+    public ResponseEntity<ErrorResponse> handleValidationFailed(ValidationFailedException ex,
+                                                                HttpServletRequest request) {
+        ErrorResponse body = ErrorResponse.of(HttpStatus.BAD_REQUEST, ex.getMessage(),
+                request.getRequestURI(), ex.getDetails());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    /** Cambio de estado que el ciclo de remediación no permite: 400. */
+    @ExceptionHandler(InvalidStateTransitionException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidTransition(InvalidStateTransitionException ex,
+                                                                 HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
     }
 
     /** Un campo apunta a algo que no existe (providerId): 400 con el campo en details. */
