@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="8" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-11-17T15:15:39" hostname="localhost">
+  <testsuite name="com.vulnfollowup.android.ExampleInstrumentedTest" tests="1" failures="0" errors="0" skipped="0" time="0.002" timestamp="2026-11-17T15:15:39" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="useAppContext" classname="com.vulnfollowup.android.ExampleInstrumentedTest" time="0.002" />
+  </testsuite>
+  <testsuite name="com.vulnfollowup.android.SkeletonNavigationTest" tests="2" failures="0" errors="0" skipped="0" time="16.998" timestamp="2026-11-17T15:15:39" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="showsLoadingAndCredentialsError" classname="com.vulnfollowup.android.SkeletonNavigationTest" time="9.095" />
+    <testcase name="loginNavigationAndLogout" classname="com.vulnfollowup.android.SkeletonNavigationTest" time="7.903" />
+  </testsuite>
+  <testsuite name="com.vulnfollowup.android.VulnerabilityScreenTest" tests="5" failures="0" errors="0" skipped="0" time="16.771" timestamp="2026-11-17T15:15:39" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="opensCorrectDetailAndReturnsToList" classname="com.vulnfollowup.android.VulnerabilityScreenTest" time="4.801" />
+    <testcase name="missingDetailDoesNotEraseList" classname="com.vulnfollowup.android.VulnerabilityScreenTest" time="2.563" />
+    <testcase name="networkFailureCanBeRetried" classname="com.vulnfollowup.android.VulnerabilityScreenTest" time="2.152" />
+    <testcase name="filtersProduceEmptyStateAndCanBeCleared" classname="com.vulnfollowup.android.VulnerabilityScreenTest" time="5.061" />
+    <testcase name="loadingIsVisibleUntilRepositoryResponds" classname="com.vulnfollowup.android.VulnerabilityScreenTest" time="2.194" />
+  </testsuite>
+</testsuites>

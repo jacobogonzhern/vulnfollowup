@@ -13,6 +13,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -22,16 +26,29 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.vulnfollowup.android.R
+import com.vulnfollowup.android.BuildConfig
+import com.vulnfollowup.android.data.remote.*
 
 // Centralizo los nombres para evitar rutas distintas por un error al escribirlas.
 private object Routes {
     const val HOME = "home"
     const val ABOUT = "about"
+    const val VULNERABILITIES = "vulnerabilities"
 }
 
 @Composable
 fun VulnFollowUpApp(appViewModel: AppViewModel = viewModel(), loginViewModel: LoginViewModel = viewModel()) {
     val login by loginViewModel.uiState.collectAsStateWithLifecycle()
+    var demo by rememberSaveable { mutableStateOf(false) }
+    if (BuildConfig.DEBUG && demo) {
+        val repository = remember { DemoVulnerabilityRepository() }
+        Scaffold { padding ->
+            androidx.compose.foundation.layout.Box(Modifier.padding(padding)) {
+                VulnerabilityFeature(repository) { demo = false }
+            }
+        }
+        return
+    }
     // Creo el controlador que gestiona los destinos y su pila de navegación.
     val navController = rememberNavController()
     // Observo el estado respetando el ciclo de vida de la pantalla.
@@ -42,7 +59,8 @@ fun VulnFollowUpApp(appViewModel: AppViewModel = viewModel(), loginViewModel: Lo
         // Muestro el formulario antes de crear cualquier destino de la sesión.
         if (login.user == null) {
             androidx.compose.foundation.layout.Box(Modifier.padding(innerPadding)) {
-                LoginScreen(login, loginViewModel::usernameChanged, loginViewModel::passwordChanged, loginViewModel::submit)
+                LoginScreen(login, loginViewModel::usernameChanged, loginViewModel::passwordChanged,
+                    loginViewModel::submit, if (BuildConfig.DEBUG) ({ demo = true }) else null)
             }
         } else NavHost(navController, startDestination = Routes.HOME, modifier = Modifier.padding(innerPadding)) {
             composable(Routes.HOME) {
@@ -50,10 +68,21 @@ fun VulnFollowUpApp(appViewModel: AppViewModel = viewModel(), loginViewModel: Lo
                     // Evito duplicar el destino si ya está en lo alto de la pila.
                     Text(stringResource(R.string.session_user, login.user?.username.orEmpty(), login.user?.role.orEmpty()))
                     TextButton(onClick = { loginViewModel.logout() }) { Text(stringResource(R.string.logout)) }
+                    Button(onClick = { navController.navigate(Routes.VULNERABILITIES) { launchSingleTop = true } }) {
+                        Text("Ver vulnerabilidades")
+                    }
                     Button(onClick = { navController.navigate(Routes.ABOUT) { launchSingleTop = true } }) {
                         Text(stringResource(R.string.open_about))
                     }
                 }
+            }
+            composable(Routes.VULNERABILITIES) {
+                val repository = remember {
+                    RetrofitVulnerabilityRepository(
+                        ApiClient.createRetrofit(BuildConfig.API_BASE_URL).create(VulnerabilitiesApi::class.java),
+                        loginViewModel::authorizationHeader)
+                }
+                VulnerabilityFeature(repository) { navController.popBackStack() }
             }
             composable(Routes.ABOUT) {
                 SkeletonScreen(stringResource(R.string.about_title), stringResource(R.string.about_description)) {

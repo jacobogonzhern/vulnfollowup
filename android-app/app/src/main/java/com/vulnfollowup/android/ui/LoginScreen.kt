@@ -16,7 +16,7 @@ import com.vulnfollowup.android.data.remote.LoginError
 
 @Composable
 fun LoginScreen(state: LoginUiState, onUsername: (String) -> Unit,
-    onPassword: (String) -> Unit, onLogin: () -> Unit) {
+    onPassword: (String) -> Unit, onLogin: () -> Unit, onDemo: (() -> Unit)? = null) {
     Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
@@ -45,5 +45,6 @@ fun LoginScreen(state: LoginUiState, onUsername: (String) -> Unit,
             Text(stringResource(if (state.loading) R.string.login_loading else R.string.login_submit))
         }
         if (state.loading) CircularProgressIndicator()
+        onDemo?.let { TextButton(onClick = it) { Text("Probar Android con datos ficticios") } }
     }
 }

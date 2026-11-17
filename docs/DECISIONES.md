@@ -1,5 +1,11 @@
 # Registro de decisiones técnicas
 
+## C06 y C07 — 17/11/2026
+
+He separado el repositorio de vulnerabilidades, el estado en ViewModel y las pantallas. Utilizo los endpoints y parámetros de A06; no implemento el backend A09 ni amplío el contrato. La demostración debug tiene acceso y aviso propios: un fallo de la API real nunca activa datos ficticios. La lista conserva filtros, página y desplazamiento al volver del detalle. Las solicitudes sustituidas se cancelan y sus respuestas antiguas se descartan. La validación de IDs y CVSS evita enviar filtros incorrectos.
+
+La entrega se apoya en C03 y debe revisarse junto a esa dependencia. Los tests de datos simulados y la compilación Android no sustituyen la prueba de integración real con A09. No adelanto los cambios de estado o responsable de C09.
+
 Cada decisión importante del proyecto, con las alternativas que descartamos y por qué. Este registro alimenta el apartado de justificación técnica de la memoria.
 
 | Fecha | Decisión | Alternativas descartadas | Por qué |
