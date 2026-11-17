@@ -19,6 +19,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.List;
 
@@ -94,6 +95,16 @@ public class ApiExceptionHandler {
                                                                 HttpServletRequest request) {
         ErrorResponse body = ErrorResponse.of(HttpStatus.BAD_REQUEST, ex.getMessage(),
                 request.getRequestURI(), ex.getDetails());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    /** Un parámetro de la URL con un valor imposible (por ejemplo ?severity=PATATA): 400 con el campo en details. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex,
+                                                            HttpServletRequest request) {
+        ErrorResponse body = ErrorResponse.of(HttpStatus.BAD_REQUEST, "Parámetro no válido",
+                request.getRequestURI(),
+                List.of(new ErrorDetail(ex.getName(), "Valor no válido: " + ex.getValue())));
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
