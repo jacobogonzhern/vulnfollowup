@@ -62,6 +62,22 @@ public class ApiExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "El cuerpo de la petición no es un JSON válido", request);
     }
 
+    /** Falta el fichero del multipart (parte «file»): 400 con el campo en details. */
+    @ExceptionHandler(org.springframework.web.multipart.support.MissingServletRequestPartException.class)
+    public ResponseEntity<ErrorResponse> handleMissingPart(
+            org.springframework.web.multipart.support.MissingServletRequestPartException ex,
+            HttpServletRequest request) {
+        ErrorResponse body = ErrorResponse.of(HttpStatus.BAD_REQUEST, "Datos no válidos", request.getRequestURI(),
+                List.of(new ErrorDetail(ex.getRequestPartName(), "Falta el fichero")));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    /** Fichero más grande de lo permitido (spring.servlet.multipart.max-file-size): 400. */
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleTooBig(HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "El fichero es demasiado grande (máximo 5 MB)", request);
+    }
+
     /** El recurso pedido no existe: 404. */
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex, HttpServletRequest request) {

@@ -36,6 +36,7 @@ All settings are read from environment variables (`.env` file). No real password
 | `DB_PASSWORD` | Database password | *(your own)* |
 | `SERVER_PORT` | Port of the REST API | `8080` |
 | `JWT_SECRET` | Secret used to sign the login tokens (JWT). At least 32 characters, random, and different on every computer. The backend refuses to start if it is shorter. Never commit it. | *(your own)* |
+| `APP_SEED` | Optional. `true` loads the test providers, assets and vulnerabilities from `backend/src/main/resources/seed/` when the database has no vulnerabilities (paths are in `application.yml`, `app.seed.*`). Default `false`. | `true` |
 
 The database schema is created by Flyway migrations (`backend/src/main/resources/db/migration`). Hibernate only validates it (`ddl-auto: validate`).
 
@@ -60,6 +61,14 @@ Public endpoints (no token): the login, Swagger (`/swagger-ui/**`, `/v3/api-docs
 | `ADMIN` | Everything, including ICT providers and imports |
 
 Without a valid token the API answers `401`; with a valid token but a role that cannot do the action it answers `403`. Both use the `ErrorResponse` format of the API contract.
+
+### Import vulnerabilities from a JSON file (ADMIN)
+
+`POST /api/imports` (multipart, field `file`) validates every record first and then saves them all in one transaction. If any record is wrong nothing is saved and the job ends `FALLIDA` with the list of errors (`Registro 7: …`). Check the result with `GET /api/imports/{id}`. Example files: `backend/src/main/resources/seed/vulnerabilidades-ok.json` (23 records) and `vulnerabilidades-error.json` (7 wrong records, for the rollback demo).
+
+```bash
+curl -X POST http://localhost:8080/api/imports -H "Authorization: Bearer <admin token>" -F "file=@backend/src/main/resources/seed/vulnerabilidades-error.json"
+```
 
 ## Test users
 
