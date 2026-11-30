@@ -1022,6 +1022,14 @@ components:
         assigneeId: { type: integer, format: int64, nullable: true }
         targetDate: { type: string, format: date, nullable: true }
         version: { type: integer }
+    Priority:
+      type: string
+      enum: [ALTA, MEDIA, BAJA]
+      description: |
+        Operational priority, different from the CVSS severity. Starts from the severity
+        (NINGUNA/BAJA = 0, MEDIA = 1, ALTA/CRITICA = 2) and adds 1 if any asset is PROD,
+        1 if any asset is exposed to the Internet and 1 if the target date has passed (only while
+        the vulnerability is pending). Result: 0 = BAJA, 1 = MEDIA, 2 or more = ALTA.
     VulnerabilitySummary:
       type: object
       description: Row of the list
@@ -1034,6 +1042,8 @@ components:
         severity:
           allOf: [{ $ref: '#/components/schemas/Severity' }]
           nullable: true
+        priority:
+          $ref: '#/components/schemas/Priority'
         assignee: { $ref: '#/components/schemas/UserSummary' }
         targetDate: { type: string, format: date, nullable: true }
         assets:
@@ -1160,6 +1170,28 @@ components:
         contactEmail: { type: string }
         active: { type: boolean }
         flagged: { type: boolean, description: Result of the DORA business rule }
+        flagReasons:
+          type: array
+          items: { type: string }
+          description: Why the provider is flagged (empty if it is not)
+        assets:
+          type: array
+          items: { $ref: '#/components/schemas/AssetSummary' }
+    PendingVulnerability:
+      type: object
+      description: Row of a provider report (a vulnerability not RESUELTA or CERRADA)
+      properties:
+        id: { type: integer, format: int64 }
+        identifier: { type: string, example: VFU-0001 }
+        title: { type: string }
+        status: { $ref: '#/components/schemas/VulnerabilityStatus' }
+        baseScore: { type: number, format: double, nullable: true, example: 9.8 }
+        severity:
+          allOf: [{ $ref: '#/components/schemas/Severity' }]
+          nullable: true
+        priority: { $ref: '#/components/schemas/Priority' }
+        targetDate: { type: string, format: date, nullable: true }
+        overdue: { type: boolean, description: true if the target date has passed }
         assets:
           type: array
           items: { $ref: '#/components/schemas/AssetSummary' }
@@ -1174,12 +1206,7 @@ components:
           example: ['Criticidad ALTA con vulnerabilidades CRITICA abiertas']
         pending:
           type: array
-          items:
-            allOf:
-              - $ref: '#/components/schemas/VulnerabilitySummary'
-              - type: object
-                properties:
-                  overdue: { type: boolean }
+          items: { $ref: '#/components/schemas/PendingVulnerability' }
         generatedAt: { type: string, format: date-time }
 
     # ------------------------------------------------ imports
