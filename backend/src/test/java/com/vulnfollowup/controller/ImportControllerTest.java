@@ -96,10 +96,9 @@ class ImportControllerTest {
     @Test
     void ficheroCorrectoImporta20VulnerabilidadesYQuedaCompletada() throws Exception {
         long antes = contar();
-        ResultActions result = importar(adminToken, "ok.json", ficheroCon(20, null));
+        ResultActions result = importarYEsperar(adminToken, "ok.json", ficheroCon(20, null));
 
-        result.andExpect(status().isAccepted())
-                .andExpect(header().string("Location", containsString("/api/imports/")))
+        result.andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("COMPLETADA"))
                 .andExpect(jsonPath("$.totalRecords").value(20))
                 .andExpect(jsonPath("$.importedRecords").value(20))
@@ -137,9 +136,9 @@ class ImportControllerTest {
             if (i == 7) r.put("assetNames", "[\"Activo inexistente\"]");
             if (i == 12) r.put("severity", "\"BAJA\"");
         });
-        ResultActions result = importar(adminToken, "malo.json", json);
+        ResultActions result = importarYEsperar(adminToken, "malo.json", json);
 
-        result.andExpect(status().isAccepted())
+        result.andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("FALLIDA"))
                 .andExpect(jsonPath("$.totalRecords").value(20))
                 .andExpect(jsonPath("$.importedRecords").value(0))
@@ -169,9 +168,9 @@ class ImportControllerTest {
                 .when(vulnerabilityRepository)
                 .saveAndFlush(ArgumentMatchers.argThat(v -> v != null && (PREFIX + "-0015").equals(v.getIdentifier())));
 
-        ResultActions result = importar(adminToken, "ok.json", ficheroCon(20, null));
+        ResultActions result = importarYEsperar(adminToken, "ok.json", ficheroCon(20, null));
 
-        result.andExpect(status().isAccepted())
+        result.andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("FALLIDA"))
                 .andExpect(jsonPath("$.importedRecords").value(0))
                 .andExpect(jsonPath("$.errors[0]", containsString("se ha deshecho la importación")));
@@ -188,13 +187,13 @@ class ImportControllerTest {
     @Test
     void jsonMalFormadoQuedaFallidoSinGuardarNada() throws Exception {
         long antes = contar();
-        importar(adminToken, "roto.json", "[ { \"identifier\": \"" + PREFIX + "-1\", ")
-                .andExpect(status().isAccepted())
+        importarYEsperar(adminToken, "roto.json", "[ { \"identifier\": \"" + PREFIX + "-1\", ")
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("FALLIDA"))
                 .andExpect(jsonPath("$.importedRecords").value(0))
                 .andExpect(jsonPath("$.errors[0]", startsWith("El fichero no es un JSON válido")));
         // un JSON válido pero que no es una lista
-        importar(adminToken, "objeto.json", "{\"identifier\":\"x\"}")
+        importarYEsperar(adminToken, "objeto.json", "{\"identifier\":\"x\"}")
                 .andExpect(jsonPath("$.status").value("FALLIDA"));
         assertEquals(antes, contar());
     }
@@ -203,7 +202,7 @@ class ImportControllerTest {
     void identificadorDuplicadoEnElFicheroOEnLaBaseDeDatosEsError() throws Exception {
         long antes = contar();
         // repetido dentro del fichero: el registro 3 repite el 1
-        importar(adminToken, "dup.json", ficheroCon(5, (i, r) -> {
+        importarYEsperar(adminToken, "dup.json", ficheroCon(5, (i, r) -> {
             if (i == 3) r.put("identifier", "\"" + PREFIX + "-0001\"");
         })).andExpect(jsonPath("$.status").value("FALLIDA"))
                 .andExpect(jsonPath("$.errors", hasSize(1)))
@@ -211,8 +210,8 @@ class ImportControllerTest {
         assertEquals(antes, contar());
 
         // ya existente en la base de datos: se importa bien una vez y la segunda falla entera
-        importar(adminToken, "ok.json", ficheroCon(3, null)).andExpect(jsonPath("$.status").value("COMPLETADA"));
-        importar(adminToken, "ok.json", ficheroCon(3, null))
+        importarYEsperar(adminToken, "ok.json", ficheroCon(3, null)).andExpect(jsonPath("$.status").value("COMPLETADA"));
+        importarYEsperar(adminToken, "ok.json", ficheroCon(3, null))
                 .andExpect(jsonPath("$.status").value("FALLIDA"))
                 .andExpect(jsonPath("$.errors", hasSize(3)))
                 .andExpect(jsonPath("$.errors[0]", startsWith("Registro 1: identifier: " + PREFIX + "-0001 ya existe en la base de datos")));
@@ -225,7 +224,7 @@ class ImportControllerTest {
     void soloElAdminPuedeImportar() throws Exception {
         long antes = contar();
         for (String user : List.of(PREFIX + "_analyst", PREFIX + "_viewer")) {
-            importar(login(user), "ok.json", ficheroCon(3, null))
+            importarSinEsperar(login(user), "ok.json", ficheroCon(3, null))
                     .andExpect(status().isForbidden())
                     .andExpect(jsonPath("$.status").value(403));
             mockMvc.perform(get("/api/imports/1").header("Authorization", "Bearer " + login(user)))
@@ -243,7 +242,43 @@ class ImportControllerTest {
                 .andExpect(status().isNotFound());
         mockMvc.perform(multipart("/api/imports").header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isBadRequest());
-        importar(adminToken, "vacio.json", "").andExpect(status().isBadRequest());
+        importarSinEsperar(adminToken, "vacio.json", "").andExpect(status().isBadRequest());
+    }
+
+    // ---------------------------------------------------------------- segundo plano y contadores compartidos (A13, A14)
+
+    @Test
+    void variasImportacionesALaVezTerminanYLosContadoresCuadran() throws Exception {
+        int completadasAntes = JsonPath.read(cuerpo(mockMvc.perform(get("/api/imports/stats")
+                .header("Authorization", "Bearer " + adminToken))), "$.completed");
+        // tres ficheros válidos con identificadores distintos, lanzados sin esperar entre ellos
+        List<Integer> ids = new ArrayList<>();
+        for (int lote = 0; lote < 3; lote++) {
+            final int base = lote * 100;
+            String json = ficheroCon(5, (i, r) -> r.put("identifier",
+                    "\"" + PREFIX + "-" + String.format("%04d", base + i) + "\""));
+            ids.add(JsonPath.read(cuerpo(importarSinEsperar(adminToken, "lote" + lote + ".json", json)
+                    .andExpect(status().isAccepted())), "$.id"));
+        }
+        long limite = System.currentTimeMillis() + 30_000;
+        for (int id : ids) {
+            while (true) {
+                String estado = JsonPath.read(cuerpo(mockMvc.perform(get("/api/imports/" + id)
+                        .header("Authorization", "Bearer " + adminToken))), "$.status");
+                if (estado.equals("COMPLETADA")) {
+                    break;
+                }
+                assertTrue(!estado.equals("FALLIDA") && System.currentTimeMillis() < limite,
+                        "importación " + id + ": " + estado);
+                Thread.sleep(50);
+            }
+        }
+        assertEquals(15, jdbc.queryForObject("SELECT count(*) FROM vulnerability WHERE identifier LIKE ?",
+                Integer.class, PREFIX + "%"));
+        mockMvc.perform(get("/api/imports/stats").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.completed").value(completadasAntes + 3))
+                .andExpect(jsonPath("$.inProgress").value(0));
     }
 
     // ---------------------------------------------------------------- ayudas
@@ -273,10 +308,36 @@ class ImportControllerTest {
         return "[" + String.join(",", records) + "]";
     }
 
-    private ResultActions importar(String token, String nombre, String contenido) throws Exception {
+    private ResultActions importarSinEsperar(String token, String nombre, String contenido) throws Exception {
         return mockMvc.perform(multipart("/api/imports")
                 .file(new MockMultipartFile("file", nombre, "application/json", contenido.getBytes(StandardCharsets.UTF_8)))
                 .header("Authorization", "Bearer " + token));
+    }
+
+    /**
+     * La importación es en segundo plano (A13): el POST responde 202 con Location y el job sin terminar; se consulta
+     * GET /api/imports/{id} hasta que esté COMPLETADA o FALLIDA y se devuelve esa última respuesta.
+     */
+    private ResultActions importarYEsperar(String token, String nombre, String contenido) throws Exception {
+        ResultActions post = importarSinEsperar(token, nombre, contenido)
+                .andExpect(status().isAccepted())
+                .andExpect(header().string("Location", containsString("/api/imports/")))
+                .andExpect(jsonPath("$.status").value(org.hamcrest.Matchers.anyOf(
+                        org.hamcrest.Matchers.is("PENDIENTE"), org.hamcrest.Matchers.is("EN_CURSO"),
+                        org.hamcrest.Matchers.is("COMPLETADA"), org.hamcrest.Matchers.is("FALLIDA"))));
+        int id = JsonPath.read(cuerpo(post), "$.id");
+        long limite = System.currentTimeMillis() + 20_000;
+        while (true) {
+            ResultActions get = mockMvc.perform(get("/api/imports/" + id).header("Authorization", "Bearer " + adminToken));
+            String estado = JsonPath.read(cuerpo(get), "$.status");
+            if (estado.equals("COMPLETADA") || estado.equals("FALLIDA")) {
+                return get;
+            }
+            if (System.currentTimeMillis() > limite) {
+                throw new AssertionError("La importación " + id + " no terminó en 20 s (estado " + estado + ")");
+            }
+            Thread.sleep(50);
+        }
     }
 
     private String cuerpo(ResultActions result) throws Exception {

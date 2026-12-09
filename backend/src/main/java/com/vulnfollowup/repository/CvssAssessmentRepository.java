@@ -19,9 +19,4 @@ public interface CvssAssessmentRepository extends JpaRepository<CvssAssessment, 
     // Las valoraciones vigentes de varias vulnerabilidades en una sola consulta (para el listado)
     List<CvssAssessment> findByVulnerabilityIdInAndCurrentTrue(Collection<Long> vulnerabilityIds);
 
-    // Dashboard: cuántas vulnerabilidades hay de cada severidad (valoración vigente). COUNT ... GROUP BY en la BD.
-    // Cada fila es {severidad, cantidad}.
-    @org.springframework.data.jpa.repository.Query(
-            "select c.severity, count(c) from CvssAssessment c where c.current = true group by c.severity")
-    List<Object[]> countBySeverity();
 }

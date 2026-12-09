@@ -12,6 +12,10 @@ import com.vulnfollowup.repository.AppUserRepository;
 import com.vulnfollowup.repository.AssetRepository;
 import com.vulnfollowup.repository.ImportJobRepository;
 import com.vulnfollowup.repository.VulnerabilityRepository;
+import com.vulnfollowup.config.ImportExecutorConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
@@ -24,6 +28,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.RejectedExecutionException;
 
 /**
  * Importación de vulnerabilidades desde un fichero JSON (A10, CU1).
@@ -40,6 +46,8 @@ public class ImportService {
     /** Máximo de errores que se guardan y se devuelven; el resto se resume en una línea. */
     static final int MAX_ERRORS = 200;
 
+    private static final Logger log = LoggerFactory.getLogger(ImportService.class);
+
     private final ImportJobRepository jobRepository;
     private final AppUserRepository appUserRepository;
     private final AssetRepository assetRepository;
@@ -48,11 +56,14 @@ public class ImportService {
     private final ImportPersister persister;
     private final AuditService auditService;
     private final JsonMapper jsonMapper;
+    private final ExecutorService executor;
+    private final ImportMetrics metrics;
 
     public ImportService(ImportJobRepository jobRepository, AppUserRepository appUserRepository,
                          AssetRepository assetRepository, VulnerabilityRepository vulnerabilityRepository,
                          ImportValidator validator, ImportPersister persister, AuditService auditService,
-                         JsonMapper jsonMapper) {
+                         JsonMapper jsonMapper, @Qualifier(ImportExecutorConfig.IMPORT_EXECUTOR) ExecutorService executor,
+                         ImportMetrics metrics) {
         this.jobRepository = jobRepository;
         this.appUserRepository = appUserRepository;
         this.assetRepository = assetRepository;
@@ -61,18 +72,65 @@ public class ImportService {
         this.persister = persister;
         this.auditService = auditService;
         this.jsonMapper = jsonMapper;
+        this.executor = executor;
+        this.metrics = metrics;
     }
 
-    public ImportJobResponse start(String fileName, byte[] content, String username) {
-        AppUser user = appUserRepository.findByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException("No existe el usuario " + username));
+    /**
+     * Importación EN SEGUNDO PLANO (A13): guarda el job como PENDIENTE, lo encola en el ExecutorService y
+     * devuelve al momento. El cliente consulta GET /api/imports/{id} hasta que el estado sea COMPLETADA o FALLIDA.
+     */
+    public ImportJobResponse startAsync(String fileName, byte[] content, String username) {
+        AppUser user = findUser(username);
+        ImportJob job = createJob(fileName, user, ImportStatus.PENDIENTE);
+        Long jobId = job.getId();
+        try {
+            executor.execute(() -> runInBackground(jobId, content, user));
+        } catch (RejectedExecutionException e) { // el pool ya está parado (la aplicación se está cerrando)
+            return finish(job, user, ImportStatus.FALLIDA, 0, 0,
+                    List.of("El servidor se está cerrando y no puede aceptar la importación"));
+        }
+        return ImportJobResponse.from(job, UserSummary.from(user));
+    }
 
+    /** Importación SÍNCRONA: devuelve el job ya terminado. La usa la carga inicial, que tiene que esperar el resultado. */
+    public ImportJobResponse start(String fileName, byte[] content, String username) {
+        AppUser user = findUser(username);
+        ImportJob job = createJob(fileName, user, ImportStatus.EN_CURSO);
+        return process(job, user, content);
+    }
+
+    /** Lo que ejecuta un hilo del pool. Cualquier fallo inesperado deja el job FALLIDA en vez de EN_CURSO para siempre. */
+    private void runInBackground(Long jobId, byte[] content, AppUser user) {
+        ImportJob job = jobRepository.findById(jobId).orElse(null);
+        if (job == null) {
+            return;
+        }
+        try {
+            job.setStatus(ImportStatus.EN_CURSO);
+            job = jobRepository.save(job);
+            process(job, user, content);
+        } catch (RuntimeException e) {
+            log.error("Fallo inesperado en la importación {}", jobId, e);
+            finish(job, user, ImportStatus.FALLIDA, 0, 0, List.of("Error inesperado: " + shortMessage(e)));
+        }
+    }
+
+    private AppUser findUser(String username) {
+        return appUserRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("No existe el usuario " + username));
+    }
+
+    private ImportJob createJob(String fileName, AppUser user, ImportStatus status) {
         ImportJob job = new ImportJob();
         job.setFileName(cleanFileName(fileName));
-        job.setStatus(ImportStatus.EN_CURSO);
+        job.setStatus(status);
         job.setStartedBy(user);
-        job = jobRepository.save(job); // transacción propia: queda guardado aunque la importación falle
+        metrics.jobQueued();
+        return jobRepository.save(job); // transacción propia: queda guardado aunque la importación falle
+    }
 
+    private ImportJobResponse process(ImportJob job, AppUser user, byte[] content) {
         // 1. Leer el fichero
         List<ImportRecordDto> records;
         try {
@@ -160,11 +218,17 @@ public class ImportService {
         job.setImportedRecords(imported);
         job.setErrors(shown.isEmpty() ? null : String.join("\n", shown));
         job.setFinishedAt(LocalDateTime.now());
-        job = jobRepository.save(job);
-
+        // Las métricas se actualizan ANTES de publicar el estado final: quien vea COMPLETADA ya las ve al día
+        if (status == ImportStatus.COMPLETADA) {
+            metrics.jobCompleted(imported);
+        } else {
+            metrics.jobFailed();
+        }
+        // La auditoría va ANTES de publicar el estado final: quien vea COMPLETADA/FALLIDA ya la encuentra escrita
         auditService.log(user, "IMPORT", "IMPORT_JOB", job.getId(),
                 job.getFileName() + ": " + status + ", " + imported + " de " + total + " registros importados"
                         + (errors.isEmpty() ? "" : ", " + errors.size() + " errores"));
+        job = jobRepository.save(job);
         return ImportJobResponse.from(job, UserSummary.from(user));
     }
 

@@ -2,6 +2,7 @@ package com.vulnfollowup.controller;
 
 import com.vulnfollowup.dto.ImportJobResponse;
 import com.vulnfollowup.exception.ValidationFailedException;
+import com.vulnfollowup.service.ImportMetrics;
 import com.vulnfollowup.service.ImportService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.MediaType;
@@ -22,8 +23,8 @@ import java.net.URI;
 
 /**
  * Importación de vulnerabilidades desde un fichero JSON (A10). Solo ADMIN.
- * De momento es síncrona: cuando responde, el job ya está COMPLETADA o FALLIDA. Se devuelve 202 y Location
- * igual que dice el contrato, para que pasarla a segundo plano (A13) no cambie nada para el cliente.
+ * Asíncrona (A13): responde 202 con el job PENDIENTE y un hilo del ExecutorService lo procesa; el cliente consulta
+ * GET /api/imports/{id} (Location) hasta que el estado sea COMPLETADA o FALLIDA.
  */
 @RestController
 @RequestMapping("/api/imports")
@@ -32,8 +33,10 @@ import java.net.URI;
 public class ImportController {
 
     private final ImportService importService;
+    private final ImportMetrics importMetrics;
 
-    public ImportController(ImportService importService) {
+    public ImportController(ImportService importService, ImportMetrics importMetrics) {
+        this.importMetrics = importMetrics;
         this.importService = importService;
     }
 
@@ -43,7 +46,7 @@ public class ImportController {
         if (file.isEmpty()) {
             throw new ValidationFailedException("file", "El fichero está vacío");
         }
-        ImportJobResponse job = importService.start(file.getOriginalFilename(), file.getBytes(),
+        ImportJobResponse job = importService.startAsync(file.getOriginalFilename(), file.getBytes(),
                 authentication.getName());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(job.id()).toUri();
@@ -53,5 +56,11 @@ public class ImportController {
     @GetMapping("/{id}")
     public ImportJobResponse get(@PathVariable Long id) {
         return importService.get(id);
+    }
+
+    /** Contadores de todas las importaciones desde que arrancó el servidor (recurso compartido, A14). */
+    @GetMapping("/stats")
+    public ImportMetrics.Snapshot stats() {
+        return importMetrics.snapshot();
     }
 }

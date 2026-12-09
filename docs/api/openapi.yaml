@@ -26,7 +26,7 @@ info:
   contact:
     name: VulnFollowUp team (2.º DAM, Nebrija)
 servers:
-  - url: http://localhost:8080
+  - url: https://localhost:8443
     description: Local development
 tags:
   - name: Auth
@@ -725,6 +725,29 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/imports/stats:
+    get:
+      tags: [Imports]
+      summary: Counters of all imports since the server started
+      description: |
+        Roles: ADMIN. The counters are shared by the threads that process the imports in the background
+        (thread-safe `AtomicInteger`s). `inProgress` is the number of jobs queued or being processed.
+      operationId: getImportStats
+      responses:
+        '200':
+          description: Counters
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  inProgress: { type: integer, example: 0 }
+                  completed: { type: integer, example: 3 }
+                  failed: { type: integer, example: 1 }
+                  importedRecords: { type: integer, example: 63 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
 
   # ---------------------------------------------------------------- Reports
   /api/reports/pending:
