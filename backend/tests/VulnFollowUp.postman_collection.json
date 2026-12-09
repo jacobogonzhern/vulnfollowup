@@ -600,7 +600,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set('vulnIdentifier', 'PM-' + Date.now());"
+                  "pm.collectionVariables.set('vulnIdentifier', 'VFU-' + Date.now());"
                 ]
               }
             },
@@ -690,7 +690,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"identifier\": \"PM-INVALIDA\",\n  \"title\": \"Vector incorrecto\",\n  \"assetIds\": [],\n  \"assessment\": {\n    \"cvssVersion\": \"3.1\",\n    \"vector\": \"CVSS:3.1/AV:X\",\n    \"baseScore\": 9.8,\n    \"severity\": \"CRITICA\"\n  }\n}",
+              "raw": "{\n  \"identifier\": \"VFU-9999\",\n  \"title\": \"Vector incorrecto\",\n  \"assetIds\": [\n    1\n  ],\n  \"assessment\": {\n    \"cvssVersion\": \"3.1\",\n    \"vector\": \"CVSS:3.1/AV:X\",\n    \"baseScore\": 9.8,\n    \"severity\": \"CRITICA\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1444,7 +1444,7 @@
                 {
                   "key": "file",
                   "type": "file",
-                  "src": "../../data/vulnerabilidades-error.json"
+                  "src": "vulnerabilidades-error.json"
                 }
               ]
             },
@@ -1458,7 +1458,7 @@
                 "imports"
               ]
             },
-            "description": "Si Postman no encuentra el fichero, selecciona data/vulnerabilidades-error.json en el campo file (la ruta depende de tu carpeta de trabajo)."
+            "description": "Si Postman no encuentra el fichero, selecciona data/vulnerabilidades-error.json en el campo file (Postman busca el fichero en su carpeta de trabajo: configúrala en data/ o selecciona el fichero a mano)."
           }
         },
         {

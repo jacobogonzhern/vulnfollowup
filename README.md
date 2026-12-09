@@ -139,7 +139,7 @@ With the database running: `./mvnw test` from `backend/` (168 tests: controllers
 - `VulnFollowUp.postman_collection.json`: requests with tests for authentication, assets, vulnerabilities, providers, dashboard, background import and security (401/403).
 - `VulnFollowUp.postman_environment.json`: `baseUrl` (`https://localhost:8443`) and the test users.
 
-How to use it: import both files in Postman, select the environment *VulnFollowUp - Local*, type the passwords of the test users (table below) in the environment variables `adminPassword`, `analystPassword` and `viewerPassword`, turn off SSL certificate verification (see *SSL / HTTPS*), start the backend and run the collection with the Collection Runner. In the *Importación* folder select `data/vulnerabilidades-error.json` in the `file` field of the first request if Postman does not find it.
+How to use it: import both files in Postman, select the environment *VulnFollowUp - Local*, type the passwords of the test users (table below) in the environment variables `adminPassword`, `analystPassword` and `viewerPassword`, turn off SSL certificate verification (see *SSL / HTTPS*), start the backend and run the collection with the Collection Runner. In the *Importación* folder select `data/vulnerabilidades-error.json` in the `file` field of the first request if Postman does not find it (or set Postman's working directory to `data/`).
 
 ## Test data
 
