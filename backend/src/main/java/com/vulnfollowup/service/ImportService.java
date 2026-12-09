@@ -182,7 +182,11 @@ public class ImportService {
         Set<String> names = new LinkedHashSet<>();
         for (ImportRecordDto record : records) {
             if (record != null && record.assetNames() != null) {
-                record.assetNames().stream().filter(n -> n != null && !n.isBlank()).map(String::trim).forEach(names::add);
+                for (String name : record.assetNames()) {
+                    if (name != null && !name.isBlank()) {
+                        names.add(name.trim());
+                    }
+                }
             }
         }
         Map<String, Asset> byKey = new HashMap<>();
