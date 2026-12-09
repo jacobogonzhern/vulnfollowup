@@ -5,21 +5,18 @@ import org.springframework.stereotype.Component;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Contadores de las importaciones (A14). Es el recurso COMPARTIDO entre los hilos del ExecutorService de la
- * importación (A13): varios ficheros se procesan a la vez y todos actualizan los mismos números.
+ * Contadores de las importaciones (A14). Los comparten todos los hilos del ExecutorService.
  *
- * Con un {@code int} normal, {@code contador++} son tres pasos (leer, sumar, escribir) y dos hilos pueden
- * pisarse y perder una suma. {@link AtomicInteger} hace cada operación de forma atómica (instrucción CAS de la
- * CPU) sin bloquear hilos. El test ImportMetricsConcurrencyTest comprueba que no se pierde ninguna.
+ * Con un int normal, contador++ no es seguro entre hilos: dos hilos pueden leer el mismo valor y una suma se pierde.
+ * AtomicInteger hace cada operación de una sola vez, sin que otro hilo se meta en medio, y sin bloquear.
+ * El test ImportMetricsConcurrencyTest lo comprueba.
  */
 @Component
 public class ImportMetrics {
 
-    /** Importaciones en cola o procesándose ahora mismo. */
     private final AtomicInteger inProgress = new AtomicInteger();
     private final AtomicInteger completed = new AtomicInteger();
     private final AtomicInteger failed = new AtomicInteger();
-    /** Vulnerabilidades guardadas en total por todas las importaciones completadas. */
     private final AtomicInteger importedRecords = new AtomicInteger();
 
     public void jobQueued() {

@@ -28,8 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+import java.util.HashMap;
 
 /**
  * Lógica de negocio de los proveedores TIC: alta, edición, consulta, regla DORA e informe.
@@ -102,8 +101,10 @@ public class ProviderService {
         // Dos consultas para todos los proveedores (en lugar de dos por cada uno)
         Set<Long> withCritical = providerRepository.findProviderIdsWithOpenCritical(VulnerabilityStatus.OPEN);
         List<Long> ids = providers.stream().map(IctProvider::getId).toList();
-        Map<Long, List<Asset>> assetsByProvider = assetRepository.findByProviderIdInOrderByName(ids).stream()
-                .collect(Collectors.groupingBy(a -> a.getProvider().getId()));
+        Map<Long, List<Asset>> assetsByProvider = new HashMap<>();
+        for (Asset asset : assetRepository.findByProviderIdInOrderByName(ids)) {
+            assetsByProvider.computeIfAbsent(asset.getProvider().getId(), k -> new ArrayList<>()).add(asset);
+        }
 
         LocalDate today = LocalDate.now();
         List<ProviderResponse> result = new ArrayList<>();
@@ -156,9 +157,12 @@ public class ProviderService {
 
         List<Vulnerability> vulnerabilities = vulnerabilityRepository.findPendingByProvider(id, VulnerabilityStatus.OPEN);
         List<Long> ids = vulnerabilities.stream().map(Vulnerability::getId).toList();
-        Map<Long, CvssAssessment> currentById = ids.isEmpty() ? Map.of()
-                : assessmentRepository.findByVulnerabilityIdInAndCurrentTrue(ids).stream()
-                        .collect(Collectors.toMap(a -> a.getVulnerability().getId(), Function.identity()));
+        Map<Long, CvssAssessment> currentById = new HashMap<>();
+        if (!ids.isEmpty()) {
+            for (CvssAssessment a : assessmentRepository.findByVulnerabilityIdInAndCurrentTrue(ids)) {
+                currentById.put(a.getVulnerability().getId(), a);
+            }
+        }
 
         List<PendingVulnerability> pending = new ArrayList<>();
         for (Vulnerability v : vulnerabilities) {

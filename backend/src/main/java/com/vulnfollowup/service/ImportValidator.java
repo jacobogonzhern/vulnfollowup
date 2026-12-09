@@ -122,7 +122,7 @@ public class ImportValidator {
         boolean severityGiven = record.severity() != null && !record.severity().isBlank();
         if (severityGiven && severity == null) {
             errors.add(prefix(number) + "severity: valor no válido '" + record.severity() + "'. Valores permitidos: "
-                    + String.join(", ", java.util.Arrays.stream(Severity.values()).map(Enum::name).toList()));
+                    + names(Severity.values()));
         }
         for (ErrorDetail e : cvssValidator.validate(record.cvssVersion(), record.vector(), record.baseScore(), severity)) {
             // Si la severidad no se pudo leer, ya se informó arriba: no repetir «la severidad es obligatoria»
@@ -133,12 +133,21 @@ public class ImportValidator {
         }
     }
 
+    /** Los nombres de un enum separados por comas, para los mensajes de error. */
+    private String names(Enum<?>[] values) {
+        String text = "";
+        for (Enum<?> value : values) {
+            text = text.isEmpty() ? value.name() : text + ", " + value.name();
+        }
+        return text;
+    }
+
     private void checkStatus(int number, String status, List<String> errors) {
         if (status == null || status.isBlank()) {
             errors.add(prefix(number) + "status: es obligatorio");
         } else if (parseStatus(status) == null) {
             errors.add(prefix(number) + "status: valor no válido '" + status + "'. Valores permitidos: "
-                    + String.join(", ", java.util.Arrays.stream(VulnerabilityStatus.values()).map(Enum::name).toList()));
+                    + names(VulnerabilityStatus.values()));
         }
     }
 

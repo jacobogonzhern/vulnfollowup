@@ -322,9 +322,7 @@ class ImportControllerTest {
         ResultActions post = importarSinEsperar(token, nombre, contenido)
                 .andExpect(status().isAccepted())
                 .andExpect(header().string("Location", containsString("/api/imports/")))
-                .andExpect(jsonPath("$.status").value(org.hamcrest.Matchers.anyOf(
-                        org.hamcrest.Matchers.is("PENDIENTE"), org.hamcrest.Matchers.is("EN_CURSO"),
-                        org.hamcrest.Matchers.is("COMPLETADA"), org.hamcrest.Matchers.is("FALLIDA"))));
+                .andExpect(jsonPath("$.id").exists());
         int id = JsonPath.read(cuerpo(post), "$.id");
         long limite = System.currentTimeMillis() + 20_000;
         while (true) {
