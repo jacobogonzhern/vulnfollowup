@@ -11,6 +11,10 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+    properties:
+      hibernate:
+        # Carga los activos de varias vulnerabilidades en una sola consulta (evita el problema N+1 del listado)
+        default_batch_fetch_size: 50
   flyway:
     enabled: true
   data:
