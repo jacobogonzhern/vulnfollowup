@@ -7,7 +7,6 @@ import com.vulnfollowup.domain.Severity;
 import com.vulnfollowup.domain.Vulnerability;
 
 import java.time.LocalDate;
-import java.util.Collection;
 
 /**
  * Calcula la prioridad operativa de una vulnerabilidad.
@@ -52,15 +51,9 @@ public final class PriorityCalculator {
 
     /** Lo mismo, pero partiendo de la vulnerabilidad y sus activos. */
     public static Priority calculate(Vulnerability vulnerability, Severity severity, LocalDate today) {
-        return calculate(severity, vulnerability.getAssets(), vulnerability.getStatus().isOpen(),
-                vulnerability.getTargetDate(), today);
-    }
-
-    public static Priority calculate(Severity severity, Collection<Asset> assets, boolean open,
-                                     LocalDate targetDate, LocalDate today) {
         boolean prod = false;
         boolean exposed = false;
-        for (Asset asset : assets) {
+        for (Asset asset : vulnerability.getAssets()) {
             if (asset.getEnvironment() == Environment.PROD) {
                 prod = true;
             }
@@ -68,7 +61,7 @@ public final class PriorityCalculator {
                 exposed = true;
             }
         }
-        boolean overdue = isOverdue(open, targetDate, today);
+        boolean overdue = isOverdue(vulnerability.getStatus().isOpen(), vulnerability.getTargetDate(), today);
         return calculate(severity, prod, exposed, overdue);
     }
 
