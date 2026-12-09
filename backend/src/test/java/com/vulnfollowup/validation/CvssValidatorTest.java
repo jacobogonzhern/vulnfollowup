@@ -38,14 +38,14 @@ class CvssValidatorTest {
     void rechazaVersion40ConVectorDe31() {
         List<ErrorDetail> errors = run("4.0", V31, "9.8", Severity.CRITICA);
         assertEquals(1, errors.size());
-        assertEquals("vector", errors.get(0).field());
+        assertEquals("vector", errors.get(0).getField());
     }
 
     @Test
     void rechazaBajaConNuevePuntoOcho() {
         List<ErrorDetail> errors = run("3.1", V31, "9.8", Severity.BAJA);
         assertEquals(1, errors.size());
-        assertEquals("Con 9.8 la severidad debe ser CRITICA, no BAJA", errors.get(0).message());
+        assertEquals("Con 9.8 la severidad debe ser CRITICA, no BAJA", errors.get(0).getMessage());
     }
 
     @ParameterizedTest
@@ -96,8 +96,8 @@ class CvssValidatorTest {
     void conVariosErroresADaLaVezLosDevuelveTodos() {
         // versión inválida + puntuación fuera de rango + vector vacío
         List<ErrorDetail> errors = run("2.0", "", "10.5", Severity.BAJA);
-        assertTrue(errors.stream().anyMatch(e -> e.field().equals("cvssVersion")));
-        assertTrue(errors.stream().anyMatch(e -> e.field().equals("vector")));
-        assertTrue(errors.stream().anyMatch(e -> e.field().equals("baseScore")));
+        assertTrue(errors.stream().anyMatch(e -> e.getField().equals("cvssVersion")));
+        assertTrue(errors.stream().anyMatch(e -> e.getField().equals("vector")));
+        assertTrue(errors.stream().anyMatch(e -> e.getField().equals("baseScore")));
     }
 }

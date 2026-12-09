@@ -181,8 +181,8 @@ public class ImportService {
     private Map<String, Asset> findAssets(List<ImportRecordDto> records) {
         Set<String> names = new LinkedHashSet<>();
         for (ImportRecordDto record : records) {
-            if (record != null && record.assetNames() != null) {
-                for (String name : record.assetNames()) {
+            if (record != null && record.getAssetNames() != null) {
+                for (String name : record.getAssetNames()) {
                     if (name != null && !name.isBlank()) {
                         names.add(name.trim());
                     }
@@ -201,8 +201,8 @@ public class ImportService {
     private Set<String> existingIdentifiers(List<ImportRecordDto> records) {
         Set<String> ids = new LinkedHashSet<>();
         for (ImportRecordDto record : records) {
-            if (record != null && record.identifier() != null && !record.identifier().isBlank()) {
-                ids.add(record.identifier().trim());
+            if (record != null && record.getIdentifier() != null && !record.getIdentifier().isBlank()) {
+                ids.add(record.getIdentifier().trim());
             }
         }
         return ids.isEmpty() ? Set.of() : vulnerabilityRepository.findExistingIdentifiers(ids);

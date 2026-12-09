@@ -107,10 +107,10 @@ public class SeedRunner implements ApplicationRunner {
             content = in.readAllBytes();
         }
         ImportJobResponse job = importService.start(vulnerabilitiesFile.getFilename(), content, adminUsername);
-        if (job.errors().isEmpty()) {
-            log.info("Carga inicial: {} vulnerabilidades importadas (import_job {})", job.importedRecords(), job.id());
+        if (job.getErrors().isEmpty()) {
+            log.info("Carga inicial: {} vulnerabilidades importadas (import_job {})", job.getImportedRecords(), job.getId());
         } else {
-            log.error("Carga inicial FALLIDA (import_job {}): {}", job.id(), job.errors());
+            log.error("Carga inicial FALLIDA (import_job {}): {}", job.getId(), job.getErrors());
         }
     }
 

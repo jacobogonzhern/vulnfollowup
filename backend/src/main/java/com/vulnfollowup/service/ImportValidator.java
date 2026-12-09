@@ -52,13 +52,13 @@ public class ImportValidator {
                 errors.add(prefix(number) + "el registro está vacío");
                 continue;
             }
-            checkText(number, "identifier", record.identifier(), 30, errors);
-            checkText(number, "title", record.title(), 200, errors);
-            checkIdentifier(number, record.identifier(), firstSeen, existingIdentifiers, errors);
-            checkDate(number, record.publishedDate(), errors);
-            checkAssets(number, record.assetNames(), assetsByKey, errors);
+            checkText(number, "identifier", record.getIdentifier(), 30, errors);
+            checkText(number, "title", record.getTitle(), 200, errors);
+            checkIdentifier(number, record.getIdentifier(), firstSeen, existingIdentifiers, errors);
+            checkDate(number, record.getPublishedDate(), errors);
+            checkAssets(number, record.getAssetNames(), assetsByKey, errors);
             checkCvss(number, record, errors);
-            checkStatus(number, record.status(), errors);
+            checkStatus(number, record.getStatus(), errors);
         }
         return errors;
     }
@@ -118,18 +118,18 @@ public class ImportValidator {
 
     /** El CvssValidator de la A08 hace el trabajo; aquí solo se le pone el número de registro a sus mensajes. */
     private void checkCvss(int number, ImportRecordDto record, List<String> errors) {
-        Severity severity = parseSeverity(record.severity());
-        boolean severityGiven = record.severity() != null && !record.severity().isBlank();
+        Severity severity = parseSeverity(record.getSeverity());
+        boolean severityGiven = record.getSeverity() != null && !record.getSeverity().isBlank();
         if (severityGiven && severity == null) {
-            errors.add(prefix(number) + "severity: valor no válido '" + record.severity() + "'. Valores permitidos: "
+            errors.add(prefix(number) + "severity: valor no válido '" + record.getSeverity() + "'. Valores permitidos: "
                     + names(Severity.values()));
         }
-        for (ErrorDetail e : cvssValidator.validate(record.cvssVersion(), record.vector(), record.baseScore(), severity)) {
+        for (ErrorDetail e : cvssValidator.validate(record.getCvssVersion(), record.getVector(), record.getBaseScore(), severity)) {
             // Si la severidad no se pudo leer, ya se informó arriba: no repetir «la severidad es obligatoria»
-            if (severityGiven && severity == null && e.field().equals("severity")) {
+            if (severityGiven && severity == null && e.getField().equals("severity")) {
                 continue;
             }
-            errors.add(prefix(number) + e.field() + ": " + e.message());
+            errors.add(prefix(number) + e.getField() + ": " + e.getMessage());
         }
     }
 

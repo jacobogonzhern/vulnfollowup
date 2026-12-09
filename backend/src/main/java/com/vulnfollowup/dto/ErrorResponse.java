@@ -12,13 +12,47 @@ import java.util.List;
  * "details" solo aparece cuando hay errores de validación por campo.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record ErrorResponse(
-        Instant timestamp,
-        int status,
-        String error,
-        String message,
-        String path,
-        List<ErrorDetail> details) {
+public class ErrorResponse {
+
+    private Instant timestamp;
+    private int status;
+    private String error;
+    private String message;
+    private String path;
+    private List<ErrorDetail> details;
+
+    public ErrorResponse(Instant timestamp, int status, String error, String message, String path, List<ErrorDetail> details) {
+        this.timestamp = timestamp;
+        this.status = status;
+        this.error = error;
+        this.message = message;
+        this.path = path;
+        this.details = details;
+    }
+
+    public Instant getTimestamp() {
+        return timestamp;
+    }
+
+    public int getStatus() {
+        return status;
+    }
+
+    public String getError() {
+        return error;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public String getPath() {
+        return path;
+    }
+
+    public List<ErrorDetail> getDetails() {
+        return details;
+    }
 
     /** Error sin detalles por campo. */
     public static ErrorResponse of(HttpStatus status, String message, String path) {

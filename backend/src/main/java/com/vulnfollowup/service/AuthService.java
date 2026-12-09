@@ -34,9 +34,9 @@ public class AuthService {
      */
     public LoginResponse login(LoginRequest request) {
         authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.username(), request.password()));
+                new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
 
-        AppUser user = findUser(request.username());
+        AppUser user = findUser(request.getUsername());
         String token = jwtService.generateToken(user.getUsername(), user.getRole().getName());
 
         return new LoginResponse(token, "Bearer", jwtService.getExpiresInSeconds(), UserResponse.from(user));

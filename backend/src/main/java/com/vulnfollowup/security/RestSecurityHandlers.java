@@ -47,7 +47,7 @@ public class RestSecurityHandlers implements AuthenticationEntryPoint, AccessDen
     }
 
     private void write(HttpServletResponse response, ErrorResponse body) throws IOException {
-        response.setStatus(body.status());
+        response.setStatus(body.getStatus());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8"); // para las tildes de los mensajes
         response.getWriter().write(jsonMapper.writeValueAsString(body));
