@@ -10,7 +10,6 @@ import type {
   VulnerabilityStatus,
 } from '../types/vulnerability';
 
-// Estilos accesibles (contraste >= 4.5:1 + icono + texto explícito para WCAG 2.1 AA)
 const SEVERITY_BADGE: Record<Severity, { bg: string; color: string; label: string }> = {
   CRITICA: { bg: '#fee2e2', color: '#991b1b', label: '▲ CRÍTICA' },
   ALTA: { bg: '#ffedd5', color: '#9a3412', label: '● ALTA' },
@@ -26,8 +25,15 @@ const STATUS_BADGE: Record<VulnerabilityStatus, { bg: string; color: string; lab
   CERRADA: { bg: '#e2e8f0', color: '#1e293b', label: 'Cerrada' },
 };
 
+function readNormalizedRole(): string {
+  return (localStorage.getItem('user_role') || 'VIEWER').trim().toUpperCase();
+}
+
 export const VulnerabilitiesPage: React.FC = () => {
   const navigate = useNavigate();
+
+  const [role, setRole] = useState<string>(readNormalizedRole);
+  const canEdit = role === 'ADMIN' || role === 'ANALYST';
 
   const [vulnerabilities, setVulnerabilities] = useState<VulnerabilitySummary[]>([]);
   const [assetsList, setAssetsList] = useState<AssetSummary[]>([]);
@@ -40,7 +46,6 @@ export const VulnerabilitiesPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Estados de todos los filtros combinados
   const [search, setSearch] = useState('');
   const [severityFilter, setSeverityFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -50,10 +55,18 @@ export const VulnerabilitiesPage: React.FC = () => {
   const [maxScore, setMaxScore] = useState('');
   const [sort, setSort] = useState('baseScore,desc');
 
-  const role = localStorage.getItem('user_role') || 'VIEWER';
-  const canEdit = role === 'ADMIN' || role === 'ANALYST';
+  // Sincroniza el rol si cambia en localStorage o al volver el foco a la pestaña
+  useEffect(() => {
+    const syncRole = () => setRole(readNormalizedRole());
+    syncRole();
+    window.addEventListener('storage', syncRole);
+    window.addEventListener('focus', syncRole);
+    return () => {
+      window.removeEventListener('storage', syncRole);
+      window.removeEventListener('focus', syncRole);
+    };
+  }, []);
 
-  // Cargar opciones de los desplegables de Activos y Responsables al montar
   useEffect(() => {
     const loadFilterOptions = async () => {
       try {
@@ -64,7 +77,7 @@ export const VulnerabilitiesPage: React.FC = () => {
         setAssetsList(assetsData);
         setUsersList(usersData);
       } catch {
-        // Si falla la carga de desplegables, no bloqueamos el listado principal
+        // No bloquea el listado si falla la carga de catálogos
       }
     };
     loadFilterOptions();
@@ -122,7 +135,6 @@ export const VulnerabilitiesPage: React.FC = () => {
 
   return (
     <Layout>
-      {/* Cabecera */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
           <h2 style={{ margin: 0, color: '#0f172a' }}>Gestión de Vulnerabilidades (CU3)</h2>
@@ -133,6 +145,7 @@ export const VulnerabilitiesPage: React.FC = () => {
 
         {canEdit && (
           <button
+            type="button"
             onClick={() => navigate('/vulnerabilities/new')}
             style={{
               padding: '0.6rem 1.2rem',
@@ -149,7 +162,6 @@ export const VulnerabilitiesPage: React.FC = () => {
         )}
       </div>
 
-      {/* Panel de Filtros Combinados */}
       <section
         aria-label="Filtros combinados de vulnerabilidades"
         style={{
@@ -161,7 +173,6 @@ export const VulnerabilitiesPage: React.FC = () => {
         }}
       >
         <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'flex-end' }}>
-          {/* Búsqueda texto */}
           <div>
             <label htmlFor="vuln-search" style={{ display: 'block', fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.25rem' }}>
               Buscar CVE / Título
@@ -176,7 +187,6 @@ export const VulnerabilitiesPage: React.FC = () => {
             />
           </div>
 
-          {/* Severidad */}
           <div>
             <label htmlFor="vuln-severity" style={{ display: 'block', fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.25rem' }}>
               Severidad
@@ -196,7 +206,6 @@ export const VulnerabilitiesPage: React.FC = () => {
             </select>
           </div>
 
-          {/* Estado */}
           <div>
             <label htmlFor="vuln-status" style={{ display: 'block', fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.25rem' }}>
               Estado
@@ -215,7 +224,6 @@ export const VulnerabilitiesPage: React.FC = () => {
             </select>
           </div>
 
-          {/* Activo afectado */}
           <div>
             <label htmlFor="vuln-asset" style={{ display: 'block', fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.25rem' }}>
               Activo afectado
@@ -235,7 +243,6 @@ export const VulnerabilitiesPage: React.FC = () => {
             </select>
           </div>
 
-          {/* Responsable (solo visible si canEdit porque /api/users es ADMIN/ANALYST) */}
           {canEdit && (
             <div>
               <label htmlFor="vuln-assignee" style={{ display: 'block', fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.25rem' }}>
@@ -257,7 +264,6 @@ export const VulnerabilitiesPage: React.FC = () => {
             </div>
           )}
 
-          {/* Rango CVSS: Mínimo y Máximo */}
           <div style={{ display: 'flex', gap: '0.5rem' }}>
             <div>
               <label htmlFor="vuln-min-score" style={{ display: 'block', fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.25rem' }}>
@@ -294,7 +300,6 @@ export const VulnerabilitiesPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Ordenación */}
           <div>
             <label htmlFor="vuln-sort" style={{ display: 'block', fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.25rem' }}>
               Ordenar por
@@ -333,7 +338,6 @@ export const VulnerabilitiesPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Mensaje de Error */}
       {error && (
         <div
           role="alert"
@@ -349,13 +353,24 @@ export const VulnerabilitiesPage: React.FC = () => {
           }}
         >
           <span>{error}</span>
-          <button onClick={loadVulnerabilities} style={{ padding: '0.35rem 0.75rem', cursor: 'pointer' }}>
+          <button
+            type="button"
+            onClick={loadVulnerabilities}
+            style={{
+              padding: '0.35rem 0.75rem',
+              backgroundColor: '#ffffff',
+              color: '#991b1b',
+              border: '1px solid #fca5a5',
+              borderRadius: '4px',
+              fontWeight: 'bold',
+              cursor: 'pointer',
+            }}
+          >
             Reintentar
           </button>
         </div>
       )}
 
-      {/* Tabla de Resultados */}
       {loading ? (
         <p>Cargando vulnerabilidades...</p>
       ) : vulnerabilities.length === 0 ? (
@@ -373,6 +388,7 @@ export const VulnerabilitiesPage: React.FC = () => {
           </p>
           {hasActiveFilters && (
             <button
+              type="button"
               onClick={handleResetFilters}
               style={{
                 padding: '0.5rem 1rem',
@@ -380,6 +396,7 @@ export const VulnerabilitiesPage: React.FC = () => {
                 color: '#ffffff',
                 border: 'none',
                 borderRadius: '4px',
+                fontWeight: 'bold',
                 cursor: 'pointer',
               }}
             >
@@ -476,11 +493,13 @@ export const VulnerabilitiesPage: React.FC = () => {
                   </td>
                   <td style={{ padding: '0.75rem' }}>
                     <button
+                      type="button"
                       onClick={() => navigate(`/vulnerabilities/${vuln.id}`)}
                       aria-label={`Ver detalle de ${vuln.identifier}`}
                       style={{
                         padding: '0.35rem 0.75rem',
                         backgroundColor: '#f8fafc',
+                        color: '#0f172a',
                         border: '1px solid #cbd5e1',
                         borderRadius: '4px',
                         fontWeight: 'bold',
@@ -497,19 +516,38 @@ export const VulnerabilitiesPage: React.FC = () => {
         </table>
       )}
 
-      {/* Paginación */}
       <div style={{ marginTop: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
         <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-          <button disabled={page === 0} onClick={() => setPage(page - 1)} style={{ padding: '0.4rem 0.8rem', cursor: page === 0 ? 'not-allowed' : 'pointer' }}>
+          <button
+            type="button"
+            disabled={page === 0}
+            onClick={() => setPage(page - 1)}
+            style={{
+              padding: '0.4rem 0.8rem',
+              backgroundColor: '#ffffff',
+              color: page === 0 ? '#94a3b8' : '#0f172a',
+              border: '1px solid #cbd5e1',
+              borderRadius: '4px',
+              cursor: page === 0 ? 'not-allowed' : 'pointer',
+            }}
+          >
             Anterior
           </button>
           <span>
             Página <strong>{page + 1}</strong> de <strong>{totalPages || 1}</strong>
           </span>
           <button
+            type="button"
             disabled={page + 1 >= totalPages}
             onClick={() => setPage(page + 1)}
-            style={{ padding: '0.4rem 0.8rem', cursor: page + 1 >= totalPages ? 'not-allowed' : 'pointer' }}
+            style={{
+              padding: '0.4rem 0.8rem',
+              backgroundColor: '#ffffff',
+              color: page + 1 >= totalPages ? '#94a3b8' : '#0f172a',
+              border: '1px solid #cbd5e1',
+              borderRadius: '4px',
+              cursor: page + 1 >= totalPages ? 'not-allowed' : 'pointer',
+            }}
           >
             Siguiente
           </button>
