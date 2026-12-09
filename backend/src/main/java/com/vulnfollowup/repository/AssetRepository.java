@@ -13,4 +13,7 @@ public interface AssetRepository extends JpaRepository<Asset, Long>, JpaSpecific
     java.util.List<Asset> findByNameInIgnoreCase(java.util.Collection<String> names);
 
     boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
+
+    /** Los activos de varios proveedores en una sola consulta (para el listado de proveedores). */
+    java.util.List<Asset> findByProviderIdInOrderByName(java.util.Collection<Long> providerIds);
 }
