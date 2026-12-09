@@ -16,6 +16,15 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
     navigate('/login');
   };
 
+  const getLinkStyle = (path: string): React.CSSProperties => {
+    const isActive = location.pathname.startsWith(path);
+    return {
+      color: isActive ? '#38bdf8' : '#f8fafc',
+      fontWeight: isActive ? 'bold' : 'normal',
+      textDecoration: 'none',
+    };
+  };
+
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
       <aside
@@ -30,22 +39,22 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         <nav>
           <ul style={{ listStyle: 'none', padding: 0, display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <li>
-              <Link to="/dashboard" style={{ color: location.pathname === '/dashboard' ? '#38bdf8' : '#f8fafc', textDecoration: 'none' }}>
+              <Link to="/dashboard" style={getLinkStyle('/dashboard')}>
                 Dashboard
               </Link>
             </li>
             <li>
-              <Link to="/vulnerabilities" style={{ color: location.pathname === '/vulnerabilities' ? '#38bdf8' : '#f8fafc', textDecoration: 'none' }}>
+              <Link to="/vulnerabilities" style={getLinkStyle('/vulnerabilities')}>
                 Vulnerabilidades
               </Link>
             </li>
             <li>
-              <Link to="/assets" style={{ color: location.pathname === '/assets' ? '#38bdf8' : '#f8fafc', fontWeight: 'bold', textDecoration: 'none' }}>
+              <Link to="/assets" style={getLinkStyle('/assets')}>
                 Activos
               </Link>
             </li>
             <li>
-              <Link to="/providers" style={{ color: location.pathname === '/providers' ? '#38bdf8' : '#f8fafc', textDecoration: 'none' }}>
+              <Link to="/providers" style={getLinkStyle('/providers')}>
                 Proveedores TIC
               </Link>
             </li>
@@ -55,9 +64,14 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         <button
           onClick={handleLogout}
           style={{
-            marginTop: '3rem', width: '100%', padding: '0.6rem',
-            backgroundColor: '#334155', color: '#f8fafc', border: '1px solid #475569',
-            borderRadius: '4px', cursor: 'pointer'
+            marginTop: '3rem',
+            width: '100%',
+            padding: '0.6rem',
+            backgroundColor: '#334155',
+            color: '#f8fafc',
+            border: '1px solid #475569',
+            borderRadius: '4px',
+            cursor: 'pointer',
           }}
         >
           Cerrar sesión
