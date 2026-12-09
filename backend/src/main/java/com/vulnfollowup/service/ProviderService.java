@@ -132,7 +132,7 @@ public class ProviderService {
 
     @Transactional
     public ProviderResponse create(ProviderRequest request) {
-        checkNameIsFree(request.name().trim(), null);
+        checkNameIsFree(request.getName().trim(), null);
         IctProvider provider = new IctProvider();
         copy(request, provider);
         providerRepository.saveAndFlush(provider);
@@ -142,7 +142,7 @@ public class ProviderService {
     @Transactional
     public ProviderResponse update(Long id, ProviderRequest request) {
         IctProvider provider = find(id);
-        checkNameIsFree(request.name().trim(), id);
+        checkNameIsFree(request.getName().trim(), id);
         copy(request, provider);
         providerRepository.saveAndFlush(provider);
         return toResponse(provider);
@@ -186,11 +186,11 @@ public class ProviderService {
         }
         // Puntuación de mayor a menor (las que no tienen, al final) y, a igualdad, la fecha objetivo más próxima
         pending.sort(Comparator
-                .comparing(PendingVulnerability::baseScore, Comparator.nullsLast(Comparator.reverseOrder()))
-                .thenComparing(PendingVulnerability::targetDate, Comparator.nullsLast(Comparator.naturalOrder())));
+                .comparing(PendingVulnerability::getBaseScore, Comparator.nullsLast(Comparator.reverseOrder()))
+                .thenComparing(PendingVulnerability::getTargetDate, Comparator.nullsLast(Comparator.naturalOrder())));
 
         ProviderResponse providerResponse = toResponse(provider);
-        return new ProviderReport(providerResponse, providerResponse.flagged(), providerResponse.flagReasons(),
+        return new ProviderReport(providerResponse, providerResponse.isFlagged(), providerResponse.getFlagReasons(),
                 pending, LocalDateTime.now());
     }
 
@@ -212,15 +212,15 @@ public class ProviderService {
     }
 
     private void copy(ProviderRequest request, IctProvider provider) {
-        provider.setName(request.name().trim());
-        provider.setService(request.service().trim());
-        provider.setCriticality(request.criticality());
-        provider.setContractRef(blankToNull(request.contractRef()));
-        provider.setContractEnd(request.contractEnd());
-        provider.setNextReviewDate(request.nextReviewDate());
-        provider.setContactName(blankToNull(request.contactName()));
-        provider.setContactEmail(blankToNull(request.contactEmail()));
-        provider.setActive(request.active() == null || request.active());
+        provider.setName(request.getName().trim());
+        provider.setService(request.getService().trim());
+        provider.setCriticality(request.getCriticality());
+        provider.setContractRef(blankToNull(request.getContractRef()));
+        provider.setContractEnd(request.getContractEnd());
+        provider.setNextReviewDate(request.getNextReviewDate());
+        provider.setContactName(blankToNull(request.getContactName()));
+        provider.setContactEmail(blankToNull(request.getContactEmail()));
+        provider.setActive(request.getActive() == null || request.getActive());
     }
 
     private String blankToNull(String text) {

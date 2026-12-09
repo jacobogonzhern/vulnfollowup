@@ -63,17 +63,17 @@ public class AssetService {
 
     @Transactional
     public AssetResponse create(AssetRequest request) {
-        checkNameIsFree(request.name().trim(), null);
+        checkNameIsFree(request.getName().trim(), null);
         Asset asset = new Asset(); // nace ACTIVE: es el valor por defecto de la entidad
-        AssetMapper.copy(request, asset, findProvider(request.providerId()));
+        AssetMapper.copy(request, asset, findProvider(request.getProviderId()));
         return AssetMapper.toResponse(assetRepository.saveAndFlush(asset));
     }
 
     @Transactional
     public AssetResponse update(Long id, AssetRequest request) {
         Asset asset = find(id);
-        checkNameIsFree(request.name().trim(), id);
-        AssetMapper.copy(request, asset, findProvider(request.providerId()));
+        checkNameIsFree(request.getName().trim(), id);
+        AssetMapper.copy(request, asset, findProvider(request.getProviderId()));
         // saveAndFlush fuerza el UPDATE ahora: así @PreUpdate pone updatedAt antes de montar la respuesta
         return AssetMapper.toResponse(assetRepository.saveAndFlush(asset));
     }

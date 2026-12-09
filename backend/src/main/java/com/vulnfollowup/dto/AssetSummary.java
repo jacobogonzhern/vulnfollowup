@@ -9,7 +9,29 @@ import java.util.List;
 import java.util.Set;
 
 /** Resumen de un activo dentro de una vulnerabilidad (schema AssetSummary del contrato). */
-public record AssetSummary(Long id, String name, Environment environment) {
+public class AssetSummary {
+
+    private Long id;
+    private String name;
+    private Environment environment;
+
+    public AssetSummary(Long id, String name, Environment environment) {
+        this.id = id;
+        this.name = name;
+        this.environment = environment;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public Environment getEnvironment() {
+        return environment;
+    }
 
     public static AssetSummary from(Asset asset) {
         return new AssetSummary(asset.getId(), asset.getName(), asset.getEnvironment());

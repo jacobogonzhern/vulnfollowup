@@ -49,7 +49,7 @@ public class ImportController {
         ImportJobResponse job = importService.startAsync(file.getOriginalFilename(), file.getBytes(),
                 authentication.getName());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").buildAndExpand(job.id()).toUri();
+                .path("/{id}").buildAndExpand(job.getId()).toUri();
         return ResponseEntity.accepted().location(location).body(job);
     }
 

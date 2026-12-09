@@ -53,7 +53,7 @@ public class ProviderController {
     public ResponseEntity<ProviderResponse> create(@Valid @RequestBody ProviderRequest request) {
         ProviderResponse created = providerService.create(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").buildAndExpand(created.id()).toUri();
+                .path("/{id}").buildAndExpand(created.getId()).toUri();
         return ResponseEntity.created(location).body(created);
     }
 
