@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * Configuración de Swagger / OpenAPI.
  *
- * Swagger UI (http://localhost:8080/swagger-ui/index.html) muestra dos definiciones:
+ * Swagger UI (https://localhost:8443/swagger-ui/index.html) muestra dos definiciones:
  *  - "Contrato API (A06)": el contrato acordado con web y Android (docs/api/openapi.yaml).
  *  - "API implementada": la que springdoc genera sola a partir de los controladores.
  * Cuando las dos coincidan, el backend cumple el contrato.

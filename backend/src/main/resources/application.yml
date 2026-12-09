@@ -27,7 +27,16 @@ spring:
         max-page-size: 100   # el contrato limita size a 100
 
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${SERVER_PORT:8443}
+  # HTTPS: certificado autofirmado de desarrollo creado con keytool (backend/ssl/generar-certificado.ps1).
+  # La contraseña del almacén NO se escribe aquí: viene del .env (SSL_KEYSTORE_PASSWORD).
+  # Sin certificado (solo desarrollo): SSL_ENABLED=false.
+  ssl:
+    enabled: ${SSL_ENABLED:true}
+    key-store: ${SSL_KEYSTORE:file:./ssl/vulnfollowup.p12}
+    key-store-type: PKCS12
+    key-store-password: ${SSL_KEYSTORE_PASSWORD:}
+    key-alias: vulnfollowup
 
 # Seguridad (A05). La clave secreta NO se escribe aquí: se lee del .env (variable JWT_SECRET).
 app:
@@ -35,14 +44,18 @@ app:
     secret: ${JWT_SECRET}
     expiration-minutes: 60
 
-  # Carga inicial (A10, CU1). Solo se ejecuta con APP_SEED=true y si la base de datos no tiene vulnerabilidades.
+  # Importación en segundo plano (A13): hilos del ExecutorService que procesa los ficheros JSON.
+  import:
+    threads: 2
+
+  # Carga inicial (A10, CU1). Los JSON de prueba están en data/ (raíz del repositorio). Solo se ejecuta con APP_SEED=true y si la base de datos no tiene vulnerabilidades.
   # Las rutas de los ficheros van aquí, no en el código; se pueden cambiar por file:/ruta/al/fichero.json
   seed:
     enabled: ${APP_SEED:false}
     admin-username: admin1
-    providers-file: classpath:seed/proveedores.json
-    assets-file: classpath:seed/activos.json
-    vulnerabilities-file: classpath:seed/vulnerabilidades-ok.json
+    providers-file: file:../data/proveedores.json
+    assets-file: file:../data/activos.json
+    vulnerabilities-file: file:../data/vulnerabilidades-ok.json
 
 management:
   endpoints:
@@ -50,7 +63,7 @@ management:
       exposure:
         include: health,info
 
-# Swagger UI: http://localhost:8080/swagger-ui/index.html
+# Swagger UI: http://localhost:8443/swagger-ui/index.html
 springdoc:
   swagger-ui:
     urls:
