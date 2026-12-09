@@ -10,6 +10,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
@@ -47,15 +49,15 @@ class ImportValidatorTest {
     }
 
     private List<ImportRecordDto> readSeed(String file) throws IOException {
-        try (InputStream in = getClass().getResourceAsStream("/seed/" + file)) {
+        try (InputStream in = Files.newInputStream(Path.of("../data", file))) {
             return mapper.readValue(in, new TypeReference<List<ImportRecordDto>>() { });
         }
     }
 
-    /** Un mapa con los activos de seed/activos.json, para validar los ficheros de vulnerabilidades. */
+    /** Un mapa con los activos de data/activos.json, para validar los ficheros de vulnerabilidades. */
     private Map<String, Asset> seedAssets() throws IOException {
         List<Map<String, Object>> raw;
-        try (InputStream in = getClass().getResourceAsStream("/seed/activos.json")) {
+        try (InputStream in = Files.newInputStream(Path.of("../data", "activos.json"))) {
             raw = mapper.readValue(in, new TypeReference<List<Map<String, Object>>>() { });
         }
         return assets(raw.stream().map(a -> (String) a.get("name")).toArray(String[]::new));
