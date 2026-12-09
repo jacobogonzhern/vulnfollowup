@@ -177,7 +177,7 @@ vulnfollowup/
 
 ## UI/UX
 
-The interface design (wireframes and prototype) is in Figma: **TODO: add the Figma link here** (the link is not stored in the repository).
+The interface design (wireframes v1 and style guide) is in Figma: [VulnFollowUp - Wireframes v1 - Guía de estilo](https://www.figma.com/design/d6ihvDIIHMm8H0CgHEMNnD/VulnFollowUp---Wireframes-v1---Gu%C3%ADa-de-estilo).
 
 The clients (web and Android) consume the REST API described in `docs/api/openapi.yaml`. What each role may do is defined by the API (see *Usage*); a client may hide the actions a role cannot perform, but the permission is always checked by the backend.
 
