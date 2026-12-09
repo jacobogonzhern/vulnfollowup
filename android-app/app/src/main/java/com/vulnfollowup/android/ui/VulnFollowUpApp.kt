@@ -82,7 +82,9 @@ fun VulnFollowUpApp(appViewModel: AppViewModel = viewModel(), loginViewModel: Lo
                         ApiClient.createRetrofit(BuildConfig.API_BASE_URL).create(VulnerabilitiesApi::class.java),
                         loginViewModel::authorizationHeader)
                 }
-                VulnerabilityFeature(repository) { navController.popBackStack() }
+                VulnerabilityFeature(repository, canEdit = login.user?.role in listOf("ADMIN", "ANALYST")) {
+                    navController.popBackStack()
+                }
             }
             composable(Routes.ABOUT) {
                 SkeletonScreen(stringResource(R.string.about_title), stringResource(R.string.about_description)) {
