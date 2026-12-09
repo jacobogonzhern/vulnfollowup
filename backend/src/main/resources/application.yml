@@ -17,6 +17,10 @@ spring:
         default_batch_fetch_size: 50
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
   data:
     web:
       pageable:
@@ -30,6 +34,15 @@ app:
   jwt:
     secret: ${JWT_SECRET}
     expiration-minutes: 60
+
+  # Carga inicial (A10, CU1). Solo se ejecuta con APP_SEED=true y si la base de datos no tiene vulnerabilidades.
+  # Las rutas de los ficheros van aquí, no en el código; se pueden cambiar por file:/ruta/al/fichero.json
+  seed:
+    enabled: ${APP_SEED:false}
+    admin-username: admin1
+    providers-file: classpath:seed/proveedores.json
+    assets-file: classpath:seed/activos.json
+    vulnerabilities-file: classpath:seed/vulnerabilidades-ok.json
 
 management:
   endpoints:

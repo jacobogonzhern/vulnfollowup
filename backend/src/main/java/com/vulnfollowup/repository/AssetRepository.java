@@ -9,5 +9,8 @@ public interface AssetRepository extends JpaRepository<Asset, Long>, JpaSpecific
 
     boolean existsByNameIgnoreCase(String name);
 
+    /** Los activos de una importación, buscados por nombre (sin distinguir mayúsculas) en una sola consulta. */
+    java.util.List<Asset> findByNameInIgnoreCase(java.util.Collection<String> names);
+
     boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
 }
