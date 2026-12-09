@@ -4,6 +4,7 @@ import com.vulnfollowup.domain.Asset;
 import com.vulnfollowup.domain.Criticality;
 import com.vulnfollowup.domain.CvssAssessment;
 import com.vulnfollowup.domain.IctProvider;
+import com.vulnfollowup.domain.Severity;
 import com.vulnfollowup.domain.Vulnerability;
 import com.vulnfollowup.domain.VulnerabilityStatus;
 import com.vulnfollowup.dto.AssetSummary;
@@ -100,7 +101,10 @@ public class ProviderService {
 
         // Dos consultas para todos los proveedores (en lugar de dos por cada uno)
         Set<Long> withCritical = providerRepository.findProviderIdsWithOpenCritical(VulnerabilityStatus.OPEN);
-        List<Long> ids = providers.stream().map(IctProvider::getId).toList();
+        List<Long> ids = new ArrayList<>();
+        for (IctProvider provider : providers) {
+            ids.add(provider.getId());
+        }
         Map<Long, List<Asset>> assetsByProvider = new HashMap<>();
         for (Asset asset : assetRepository.findByProviderIdInOrderByName(ids)) {
             assetsByProvider.computeIfAbsent(asset.getProvider().getId(), k -> new ArrayList<>()).add(asset);
@@ -156,7 +160,10 @@ public class ProviderService {
         LocalDate today = LocalDate.now();
 
         List<Vulnerability> vulnerabilities = vulnerabilityRepository.findPendingByProvider(id, VulnerabilityStatus.OPEN);
-        List<Long> ids = vulnerabilities.stream().map(Vulnerability::getId).toList();
+        List<Long> ids = new ArrayList<>();
+        for (Vulnerability v : vulnerabilities) {
+            ids.add(v.getId());
+        }
         Map<Long, CvssAssessment> currentById = new HashMap<>();
         if (!ids.isEmpty()) {
             for (CvssAssessment a : assessmentRepository.findByVulnerabilityIdInAndCurrentTrue(ids)) {
@@ -167,7 +174,7 @@ public class ProviderService {
         List<PendingVulnerability> pending = new ArrayList<>();
         for (Vulnerability v : vulnerabilities) {
             CvssAssessment current = currentById.get(v.getId());
-            var severity = current == null ? null : current.getSeverity();
+            Severity severity = current == null ? null : current.getSeverity();
             pending.add(new PendingVulnerability(
                     v.getId(), v.getIdentifier(), v.getTitle(), v.getStatus(),
                     current == null ? null : current.getBaseScore(),
@@ -175,7 +182,7 @@ public class ProviderService {
                     PriorityCalculator.calculate(v, severity, today),
                     v.getTargetDate(),
                     PriorityCalculator.isOverdue(true, v.getTargetDate(), today),
-                    v.getAssets().stream().sorted(Comparator.comparing(Asset::getId)).map(AssetSummary::from).toList()));
+                    AssetSummary.sortedById(v.getAssets())));
         }
         // Puntuación de mayor a menor (las que no tienen, al final) y, a igualdad, la fecha objetivo más próxima
         pending.sort(Comparator
@@ -233,6 +240,6 @@ public class ProviderService {
     private ProviderResponse toResponse(IctProvider p, List<String> reasons, List<Asset> assets) {
         return new ProviderResponse(p.getId(), p.getName(), p.getService(), p.getCriticality(), p.getContractRef(),
                 p.getContractEnd(), p.getNextReviewDate(), p.getContactName(), p.getContactEmail(), p.isActive(),
-                !reasons.isEmpty(), reasons, assets.stream().map(AssetSummary::from).toList());
+                !reasons.isEmpty(), reasons, AssetSummary.listOf(assets));
     }
 }

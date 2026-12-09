@@ -12,12 +12,14 @@ import com.vulnfollowup.exception.DuplicateResourceException;
 import com.vulnfollowup.exception.InvalidReferenceException;
 import com.vulnfollowup.exception.ResourceNotFoundException;
 import com.vulnfollowup.repository.AssetRepository;
-import com.vulnfollowup.repository.AssetSpecs;
 import com.vulnfollowup.repository.IctProviderRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Lógica de negocio de los activos: nombre único, proveedor existente, estado inicial y desactivación.
@@ -37,10 +39,21 @@ public class AssetService {
     @Transactional(readOnly = true)
     public AssetPage list(AssetType type, Environment environment, AssetStatus status,
                           Long providerId, String search, Pageable pageable) {
-        Page<Asset> page = assetRepository.findAll(
-                AssetSpecs.filter(type, environment, status, providerId, search), pageable);
+        String text = null;
+        if (search != null && !search.isBlank()) {
+            text = "%" + search.trim().toLowerCase() + "%";
+        }
+        Page<Asset> page = assetRepository.search(type, environment, status, providerId, text, pageable);
         return new AssetPage(page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages(),
-                page.getContent().stream().map(AssetMapper::toResponse).toList());
+                toResponses(page.getContent()));
+    }
+
+    private List<AssetResponse> toResponses(List<Asset> assets) {
+        List<AssetResponse> result = new ArrayList<>();
+        for (Asset asset : assets) {
+            result.add(AssetMapper.toResponse(asset));
+        }
+        return result;
     }
 
     @Transactional(readOnly = true)

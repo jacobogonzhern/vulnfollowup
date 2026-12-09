@@ -40,7 +40,10 @@ public class DashboardService {
             byStatus.put(status, 0L);
         }
         byStatus.putAll(dashboardDao.countByStatus());
-        long total = byStatus.values().stream().mapToLong(Long::longValue).sum();
+        long total = 0;
+        for (long count : byStatus.values()) {
+            total += count;
+        }
 
         long overdue = dashboardDao.countOverdue(LocalDate.now());
         return new DashboardSummary(total, bySeverity, byStatus, overdue, providerService.countFlagged());
