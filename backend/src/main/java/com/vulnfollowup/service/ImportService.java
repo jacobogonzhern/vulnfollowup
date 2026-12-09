@@ -217,9 +217,13 @@ public class ImportService {
         job.setTotalRecords(total);
         job.setImportedRecords(imported);
         job.setErrors(shown.isEmpty() ? null : String.join("\n", shown));
+        // Si un fallo inesperado (p. ej. la auditoría) llega aquí por segunda vez, las métricas ya se contaron: no se repiten
+        boolean alreadyCounted = job.getFinishedAt() != null;
         job.setFinishedAt(LocalDateTime.now());
         // Las métricas se actualizan ANTES de publicar el estado final: quien vea COMPLETADA ya las ve al día
-        if (status == ImportStatus.COMPLETADA) {
+        if (alreadyCounted) {
+            log.warn("El job {} se cierra por segunda vez; las métricas no se cuentan otra vez", job.getId());
+        } else if (status == ImportStatus.COMPLETADA) {
             metrics.jobCompleted(imported);
         } else {
             metrics.jobFailed();
