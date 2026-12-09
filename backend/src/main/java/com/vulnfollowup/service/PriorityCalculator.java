@@ -74,10 +74,14 @@ public final class PriorityCalculator {
         if (severity == null) {
             return 0;
         }
-        return switch (severity) {
-            case NINGUNA, BAJA -> 0;
-            case MEDIA -> 1;
-            case ALTA, CRITICA -> 2;
-        };
+        switch (severity) {
+            case MEDIA:
+                return 1;
+            case ALTA:
+            case CRITICA:
+                return 2;
+            default: // NINGUNA y BAJA
+                return 0;
+        }
     }
 }
