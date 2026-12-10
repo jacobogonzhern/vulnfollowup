@@ -1,0 +1,35 @@
+[
+  {
+    "name": "Nube Demo",
+    "service": "Alojamiento",
+    "criticality": "ALTA",
+    "contractRef": "DEMO-001",
+    "contractEnd": "2027-12-31",
+    "nextReviewDate": "2027-02-01",
+    "contactName": "Contacto ficticio",
+    "contactEmail": "contacto1@example.test",
+    "active": true
+  },
+  {
+    "name": "Soporte Demo",
+    "service": "Soporte técnico",
+    "criticality": "MEDIA",
+    "contractRef": "DEMO-002",
+    "contractEnd": "2027-12-31",
+    "nextReviewDate": "2026-10-01",
+    "contactName": "Contacto ficticio",
+    "contactEmail": "contacto2@example.test",
+    "active": true
+  },
+  {
+    "name": "Servicios Demo",
+    "service": "Servicios internos",
+    "criticality": "BAJA",
+    "contractRef": "DEMO-003",
+    "contractEnd": "2027-12-31",
+    "nextReviewDate": "2027-03-01",
+    "contactName": "Contacto ficticio",
+    "contactEmail": "contacto3@example.test",
+    "active": true
+  }
+]

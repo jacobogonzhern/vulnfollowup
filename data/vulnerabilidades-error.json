@@ -1,0 +1,173 @@
+[
+  {
+    "identifier": "VFU-0001",
+    "title": "Inyección SQL en el buscador de transferencias",
+    "description": "Inyección SQL en el buscador de transferencias. Detectada en la revisión de seguridad de 2026-10-01.",
+    "publishedDate": "2026-10-01",
+    "assetNames": [
+      "API de pagos"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "baseScore": 9.8,
+    "severity": "CRITICA",
+    "status": "ABIERTA",
+    "references": [
+      "https://nvd.nist.gov/vuln/detail/VFU-0001"
+    ]
+  },
+  {
+    "identifier": "VFU-0002",
+    "title": "Ejecución remota de código en el servidor de aplicaciones",
+    "description": "Ejecución remota de código en el servidor de aplicaciones. Detectada en la revisión de seguridad de 2026-10-02.",
+    "publishedDate": "2026-10-02",
+    "assetNames": [
+      "Activo que no existe"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+    "baseScore": 10,
+    "severity": "CRITICA",
+    "status": "PENDIENTE_REMEDIACION",
+    "references": [
+      "https://nvd.nist.gov/vuln/detail/VFU-0002"
+    ]
+  },
+  {
+    "identifier": "VFU-0003",
+    "title": "Cross-site scripting reflejado en el formulario de contacto",
+    "description": "Cross-site scripting reflejado en el formulario de contacto. Detectada en la revisión de seguridad de 2026-10-03.",
+    "publishedDate": "2026-10-03",
+    "assetNames": [
+      "Portal web de clientes"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+    "baseScore": 6.1,
+    "severity": "CRITICA",
+    "status": "ABIERTA",
+    "references": [
+      "https://nvd.nist.gov/vuln/detail/VFU-0003"
+    ]
+  },
+  {
+    "identifier": "VFU-0004",
+    "title": "Escalada de privilegios en el panel de administración",
+    "description": "Escalada de privilegios en el panel de administración. Detectada en la revisión de seguridad de 2026-10-04.",
+    "publishedDate": "2026-10-04",
+    "assetNames": [
+      "Panel de administración"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H",
+    "baseScore": 8.8,
+    "severity": "ALTA",
+    "status": "ABIERTA",
+    "references": [
+      "https://nvd.nist.gov/vuln/detail/VFU-0004"
+    ]
+  },
+  {
+    "identifier": "VFU-0001",
+    "title": "Exposición de datos sensibles en respuestas de error",
+    "description": "Exposición de datos sensibles en respuestas de error. Detectada en la revisión de seguridad de 2026-10-05.",
+    "publishedDate": "2026-10-05",
+    "assetNames": [
+      "API de pagos"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+    "baseScore": 7.5,
+    "severity": "ALTA",
+    "status": "RESUELTA",
+    "references": [
+      "https://nvd.nist.gov/vuln/detail/VFU-0005"
+    ]
+  },
+  {
+    "identifier": "VFU-0006",
+    "title": "Denegación de servicio por petición malformada",
+    "description": "Denegación de servicio por petición malformada. Detectada en la revisión de seguridad de 2026-10-06.",
+    "publishedDate": "2026-10-06",
+    "assetNames": [
+      "API de pagos",
+      "Portal web de clientes"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+    "baseScore": 7.5,
+    "severity": "ALTA",
+    "status": "EN_PAUSA",
+    "references": [
+      "https://nvd.nist.gov/vuln/detail/VFU-0006"
+    ]
+  },
+  {
+    "identifier": "VFU-0007",
+    "title": "Elevación de privilegios local en el servidor de ficheros",
+    "description": "Elevación de privilegios local en el servidor de ficheros. Detectada en la revisión de seguridad de 2026-10-07.",
+    "publishedDate": "2026-10-07",
+    "assetNames": [
+      "Servidor de ficheros"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+    "baseScore": 11.5,
+    "severity": "ALTA",
+    "status": "PENDIENTE_REMEDIACION",
+    "references": [
+      "https://nvd.nist.gov/vuln/detail/VFU-0007"
+    ]
+  },
+  {
+    "identifier": "VFU-0008",
+    "title": "",
+    "description": "Ataque de intermediario por cifrado débil en la VPN. Detectada en la revisión de seguridad de 2026-10-08.",
+    "publishedDate": "2026-10-08",
+    "assetNames": [
+      "VPN corporativa"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "baseScore": 8.1,
+    "severity": "ALTA",
+    "status": "ABIERTA",
+    "references": [
+      "https://nvd.nist.gov/vuln/detail/VFU-0008"
+    ]
+  },
+  {
+    "identifier": "VFU-0009",
+    "title": "Divulgación de información en la cabecera del servidor",
+    "description": "Divulgación de información en la cabecera del servidor. Detectada en la revisión de seguridad de 2026-10-09.",
+    "publishedDate": "2026-10-09",
+    "assetNames": [
+      "Portal web de clientes"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+    "baseScore": 5.3,
+    "severity": "MEDIA",
+    "status": "CERRADA",
+    "references": [
+      "https://nvd.nist.gov/vuln/detail/VFU-0009"
+    ]
+  },
+  {
+    "identifier": "VFU-0010",
+    "title": "Falta de límite de intentos en el inicio de sesión",
+    "description": "Falta de límite de intentos en el inicio de sesión. Detectada en la revisión de seguridad de 2026-10-10.",
+    "publishedDate": "2026-10-10",
+    "assetNames": [
+      "Aplicación de banca móvil"
+    ],
+    "cvssVersion": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+    "baseScore": 5.3,
+    "severity": "MEDIA",
+    "status": "ABIERTA",
+    "references": [
+      "https://nvd.nist.gov/vuln/detail/VFU-0010"
+    ]
+  }
+]

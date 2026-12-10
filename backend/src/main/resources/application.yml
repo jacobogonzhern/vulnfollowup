@@ -11,14 +11,57 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+    properties:
+      hibernate:
+        default_batch_fetch_size: 50
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+  data:
+    web:
+      pageable:
+        max-page-size: 100
 
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${SERVER_PORT:8443}
+  # Certificado creado con ssl/generar-certificado.ps1
+  ssl:
+    enabled: ${SSL_ENABLED:true}
+    key-store: ${SSL_KEYSTORE:file:./ssl/vulnfollowup.p12}
+    key-store-type: PKCS12
+    key-store-password: ${SSL_KEYSTORE_PASSWORD:}
+    key-alias: vulnfollowup
+
+# Las claves se leen del fichero .env
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-minutes: 60
+
+  import:
+    threads: 2
+
+  seed:
+    enabled: ${APP_SEED:false}
+    admin-username: admin1
+    providers-file: file:../data/proveedores.json
+    assets-file: file:../data/activos.json
+    vulnerabilities-file: file:../data/vulnerabilidades-ok.json
 
 management:
   endpoints:
     web:
       exposure:
         include: health,info
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: Contrato API (A06)
+        url: /openapi.yaml
+      - name: API implementada
+        url: /v3/api-docs
+    urls-primary-name: Contrato API (A06)

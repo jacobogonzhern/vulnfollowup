@@ -1,0 +1,16 @@
+Resumen de ejecución comprobada el 25/10/2026 desde Android Studio.
+Este archivo resume resultados; no sustituye al registro completo del IDE.
+
+Tareas de la última validación conjunta:
+:app:testDebugUnitTest
+:app:lintDebug
+:app:connectedDebugAndroidTest
+
+Resultado observado en el daemon de Gradle: BUILD SUCCESSFUL in 46s
+Pruebas unitarias: 3; fallos: 0; errores: 0.
+Pruebas instrumentadas: 2; fallos: 0; errores: 0.
+Lint: 0 errors, 18 warnings.
+Dispositivo: Medium Phone API 37.0 (Android 17).
+Compilación e instalación de la app: verificadas separadamente desde Run.
+Los XML adjuntos conservan los resultados detallados.
+Las pruebas se ejecutaron en el proyecto original; la copia Git no se ha recompilado.
