@@ -2,7 +2,6 @@ package com.vulnfollowup.dto;
 
 import com.vulnfollowup.domain.AppUser;
 
-/** Resumen de un usuario (schema UserSummary del contrato). */
 public class UserSummary {
 
     private Long id;

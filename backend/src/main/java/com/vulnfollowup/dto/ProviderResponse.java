@@ -5,7 +5,6 @@ import com.vulnfollowup.domain.Criticality;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Un proveedor con sus activos y el resultado de la regla DORA (schema Provider del contrato). */
 public class ProviderResponse {
 
     private Long id;

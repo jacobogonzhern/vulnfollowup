@@ -3,7 +3,6 @@ package com.vulnfollowup.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** Comentario o evidencia que no cambia el estado (schema CommentRequest del contrato). */
 public class CommentRequest {
 
     @NotBlank(message = "El comentario es obligatorio")

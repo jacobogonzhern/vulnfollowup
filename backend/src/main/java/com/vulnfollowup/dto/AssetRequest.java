@@ -6,10 +6,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/**
- * Datos que envía el cliente para crear o editar un activo (schema AssetRequest del contrato A06).
- * No incluye id, estado ni fechas: los pone el servidor, así el cliente no puede falsearlos.
- */
 public class AssetRequest {
 
     @NotBlank(message = "El nombre es obligatorio")
@@ -21,8 +17,8 @@ public class AssetRequest {
     @Size(max = 100, message = "El responsable admite como máximo 100 caracteres")
     private String owner;
     @NotNull(message = "El entorno es obligatorio")
-    private Environment environment;   // Opcional: si no se envía, el activo no está expuesto a Internet
-    private Boolean internetExposed;   // Opcional: si viene relleno, el proveedor tiene que existir
+    private Environment environment;
+    private Boolean internetExposed;
     private Long providerId;
 
     public AssetRequest() {

@@ -28,11 +28,6 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 
-/**
- * Endpoints de activos, tal como están en el contrato de la A06.
- * Lectura: ADMIN, ANALYST y VIEWER. Escritura: solo ADMIN y ANALYST (@PreAuthorize).
- * No hay DELETE: los activos solo se desactivan.
- */
 @RestController
 @RequestMapping("/api/assets")
 @Tag(name = "Assets", description = "Asset management")

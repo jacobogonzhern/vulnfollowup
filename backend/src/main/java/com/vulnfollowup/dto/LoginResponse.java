@@ -1,6 +1,5 @@
 package com.vulnfollowup.dto;
 
-/** Respuesta de POST /api/auth/login (schema LoginResponse del contrato). */
 public class LoginResponse {
 
     private String token;

@@ -19,11 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Prueba de la A04: guarda y lee un activo y una vulnerabilidad con sus activos.
- * Usa la base de datos PostgreSQL real (hay que tener Docker Compose arrancado).
- * @Transactional hace que al acabar cada test se deshagan los cambios: no deja datos.
- */
 @SpringBootTest
 @Transactional
 class PersistenciaTest {
@@ -39,7 +34,6 @@ class PersistenciaTest {
     @Autowired
     private EntityManager entityManager;
 
-    // Crea un usuario, porque vulnerability.created_by es obligatorio
     private AppUser crearUsuario() {
         Role admin = roleRepository.findByName(RoleName.ADMIN).orElseThrow();
 
@@ -61,8 +55,6 @@ class PersistenciaTest {
         asset.setEnvironment(Environment.DEV);
         Asset guardado = assetRepository.save(asset);
 
-        // flush envía el INSERT a la base de datos; clear vacía la caché de JPA,
-        // así el findById siguiente lee de verdad de la base de datos
         entityManager.flush();
         entityManager.clear();
 

@@ -5,15 +5,13 @@ import com.vulnfollowup.domain.VulnerabilityStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.sql.Date;
 import java.time.LocalDate;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * DAO con JDBC (JdbcTemplate) para los recuentos del dashboard.
- * Es el único acceso a datos que no usa JPA: son consultas de solo lectura con COUNT y GROUP BY.
- */
+// Consultas del dashboard con JdbcTemplate
 @Repository
 public class DashboardDao {
 
@@ -23,7 +21,6 @@ public class DashboardDao {
         this.jdbc = jdbc;
     }
 
-    /** Vulnerabilidades por severidad de su valoración vigente. */
     public Map<Severity, Long> countBySeverity() {
         Map<Severity, Long> result = new EnumMap<>(Severity.class);
         List<Map<String, Object>> rows = jdbc.queryForList(
@@ -35,7 +32,6 @@ public class DashboardDao {
         return result;
     }
 
-    /** Vulnerabilidades por estado. */
     public Map<VulnerabilityStatus, Long> countByStatus() {
         Map<VulnerabilityStatus, Long> result = new EnumMap<>(VulnerabilityStatus.class);
         List<Map<String, Object>> rows = jdbc.queryForList(
@@ -47,11 +43,10 @@ public class DashboardDao {
         return result;
     }
 
-    /** Pendientes (ABIERTA o PENDIENTE_REMEDIACION) con la fecha objetivo anterior a hoy. */
     public long countOverdue(LocalDate today) {
         String sql = "SELECT COUNT(*) FROM vulnerability "
                 + "WHERE status IN ('ABIERTA', 'PENDIENTE_REMEDIACION') AND target_date < ?";
-        Long count = jdbc.queryForObject(sql, Long.class, java.sql.Date.valueOf(today));
+        Long count = jdbc.queryForObject(sql, Long.class, Date.valueOf(today));
         return count == null ? 0 : count;
     }
 }

@@ -3,7 +3,6 @@ package com.vulnfollowup.dto;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Informe de vulnerabilidades pendientes de un proveedor (schema ProviderReport del contrato). */
 public class ProviderReport {
 
     private ProviderResponse provider;

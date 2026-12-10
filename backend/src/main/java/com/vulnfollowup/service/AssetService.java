@@ -21,10 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Lógica de negocio de los activos: nombre único, proveedor existente, estado inicial y desactivación.
- * Los activos nunca se borran: se desactivan para conservar el historial de vulnerabilidades.
- */
 @Service
 public class AssetService {
 
@@ -64,7 +60,7 @@ public class AssetService {
     @Transactional
     public AssetResponse create(AssetRequest request) {
         checkNameIsFree(request.getName().trim(), null);
-        Asset asset = new Asset(); // nace ACTIVE: es el valor por defecto de la entidad
+        Asset asset = new Asset();
         AssetMapper.copy(request, asset, findProvider(request.getProviderId()));
         return AssetMapper.toResponse(assetRepository.saveAndFlush(asset));
     }
@@ -74,7 +70,6 @@ public class AssetService {
         Asset asset = find(id);
         checkNameIsFree(request.getName().trim(), id);
         AssetMapper.copy(request, asset, findProvider(request.getProviderId()));
-        // saveAndFlush fuerza el UPDATE ahora: así @PreUpdate pone updatedAt antes de montar la respuesta
         return AssetMapper.toResponse(assetRepository.saveAndFlush(asset));
     }
 
@@ -90,7 +85,6 @@ public class AssetService {
                 .orElseThrow(() -> new ResourceNotFoundException("No existe el activo con id " + id));
     }
 
-    /** excludeId es el activo que se está editando (null al crear), para que no choque consigo mismo. */
     private void checkNameIsFree(String name, Long excludeId) {
         boolean taken = excludeId == null
                 ? assetRepository.existsByNameIgnoreCase(name)

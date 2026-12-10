@@ -21,10 +21,6 @@ public interface IctProviderRepository extends JpaRepository<IctProvider, Long> 
 
     boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
 
-    /**
-     * Ids de los proveedores que tienen alguna vulnerabilidad CRITICA (valoración vigente) todavía pendiente
-     * en alguno de sus activos. Una sola consulta para todos los proveedores.
-     */
     @Query("""
             select distinct a.provider.id
             from Vulnerability v

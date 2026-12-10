@@ -11,7 +11,6 @@ import jakarta.persistence.Table;
 
 import java.time.LocalDate;
 
-/** Tabla ict_provider: proveedores de servicios TIC. */
 @Entity
 @Table(name = "ict_provider")
 public class IctProvider {

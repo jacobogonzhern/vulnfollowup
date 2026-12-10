@@ -1,6 +1,5 @@
 package com.vulnfollowup.domain;
 
-/** Tipo de activo (tabla asset). */
 public enum AssetType {
     API,
     SERVIDOR,

@@ -22,10 +22,6 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import java.util.List;
 
-/**
- * Endpoints de proveedores TIC, tal como están en el contrato de la A06.
- * Lectura: ADMIN, ANALYST y VIEWER. Alta y edición: solo ADMIN.
- */
 @RestController
 @RequestMapping("/api/providers")
 @Tag(name = "ICT Providers", description = "ICT providers register required by DORA")

@@ -6,7 +6,6 @@ import com.vulnfollowup.domain.ImportStatus;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Schema ImportJob del contrato. errors es una lista de mensajes del tipo «Registro 7: …». */
 public class ImportJobResponse {
 
     private Long id;
@@ -67,7 +66,6 @@ public class ImportJobResponse {
         return finishedAt;
     }
 
-    /** El usuario se pasa aparte porque en el job es LAZY y esto se llama fuera de una transacción. */
     public static ImportJobResponse from(ImportJob job, UserSummary startedBy) {
         List<String> errors = job.getErrors() == null || job.getErrors().isBlank()
                 ? List.of()

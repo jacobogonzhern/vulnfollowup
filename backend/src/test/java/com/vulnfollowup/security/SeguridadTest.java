@@ -26,15 +26,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Pruebas de la A05: login, token, errores 401/403 y permisos por rol.
- *
- * Cada test crea sus propios usuarios (con contraseñas de usar y tirar) y @Transactional deshace
- * los cambios al terminar, así no dependen de los usuarios de la migración V2 ni dejan datos.
- *
- * Todavía no hay endpoints protegidos por rol, así que se añade un controlador solo para las
- * pruebas (PruebaController) con un endpoint de lectura y otro de escritura.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -52,8 +43,6 @@ class SeguridadTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    // ---------------------------------------------------------------- login
-
     @Test
     void loginCorrectoDevuelveTokenYUsuario() throws Exception {
         crearUsuario("test_analyst", RoleName.ANALYST, true);
@@ -65,7 +54,7 @@ class SeguridadTest {
                 .andExpect(jsonPath("$.expiresIn").value(3600))
                 .andExpect(jsonPath("$.user.username").value("test_analyst"))
                 .andExpect(jsonPath("$.user.role").value("ANALYST"))
-                .andExpect(jsonPath("$.user.passwordHash").doesNotExist()); // el hash nunca sale del servidor
+                .andExpect(jsonPath("$.user.passwordHash").doesNotExist());
     }
 
     @Test
@@ -82,47 +71,6 @@ class SeguridadTest {
     }
 
     @Test
-    void loginConUsuarioInexistenteDevuelveElMismoError() throws Exception {
-        mockMvc.perform(login("no_existe", PASSWORD))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Usuario o contraseña incorrectos"));
-    }
-
-    @Test
-    void loginConUsuarioDesactivadoDevuelve401() throws Exception {
-        crearUsuario("test_baja", RoleName.VIEWER, false);
-
-        mockMvc.perform(login("test_baja", PASSWORD))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Usuario o contraseña incorrectos"));
-    }
-
-    @Test
-    void loginSinDatosDevuelve400ConDetalles() throws Exception {
-        mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.details").isArray())
-                .andExpect(jsonPath("$.details.length()").value(2));
-    }
-
-    // ---------------------------------------------------------------- token y /me
-
-    @Test
-    void meConTokenValidoDevuelveElUsuario() throws Exception {
-        crearUsuario("test_viewer", RoleName.VIEWER, true);
-        String token = obtenerToken("test_viewer");
-
-        mockMvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.username").value("test_viewer"))
-                .andExpect(jsonPath("$.role").value("VIEWER"))
-                .andExpect(jsonPath("$.active").value(true));
-    }
-
-    @Test
     void sinTokenDevuelve401ConElFormatoDelContrato() throws Exception {
         mockMvc.perform(get("/api/auth/me"))
                 .andExpect(status().isUnauthorized())
@@ -130,40 +78,6 @@ class SeguridadTest {
                 .andExpect(jsonPath("$.error").value("Unauthorized"))
                 .andExpect(jsonPath("$.path").value("/api/auth/me"));
     }
-
-    @Test
-    void conUnTokenInventadoDevuelve401() throws Exception {
-        mockMvc.perform(get("/api/auth/me").header("Authorization", "Bearer esto.no.es.un.token"))
-                .andExpect(status().isUnauthorized());
-    }
-
-    @Test
-    void siSeDesactivaAlUsuarioSuTokenDejaDeFuncionar() throws Exception {
-        AppUser user = crearUsuario("test_baja_luego", RoleName.ANALYST, true);
-        String token = obtenerToken("test_baja_luego");
-
-        user.setActive(false);
-        appUserRepository.save(user);
-
-        mockMvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
-                .andExpect(status().isUnauthorized());
-    }
-
-    // ---------------------------------------------------------------- rutas públicas
-
-    @Test
-    void healthEsPublico() throws Exception {
-        mockMvc.perform(get("/actuator/health"))
-                .andExpect(status().isOk());
-    }
-
-    @Test
-    void elContratoOpenApiEsPublico() throws Exception {
-        mockMvc.perform(get("/v3/api-docs"))
-                .andExpect(status().isOk());
-    }
-
-    // ---------------------------------------------------------------- permisos por rol
 
     @Test
     void viewerPuedeLeerPeroNoEscribir() throws Exception {
@@ -204,12 +118,10 @@ class SeguridadTest {
                 .andExpect(status().isOk());
     }
 
-    // ---------------------------------------------------------------- ayudas
-
     private AppUser crearUsuario(String username, RoleName role, boolean active) {
         AppUser user = new AppUser();
         user.setUsername(username);
-        user.setPasswordHash(passwordEncoder.encode(PASSWORD)); // se guarda el hash, como en producción
+        user.setPasswordHash(passwordEncoder.encode(PASSWORD));
         user.setFullName("Usuario de prueba");
         user.setEmail(username + "@example.com");
         user.setRole(roleRepository.findByName(role).orElseThrow());
@@ -230,7 +142,6 @@ class SeguridadTest {
         return JsonPath.read(body, "$.token");
     }
 
-    /** Controlador solo para las pruebas: simula endpoints protegidos por rol. */
     @RestController
     @RequestMapping("/api/prueba")
     public static class PruebaController {

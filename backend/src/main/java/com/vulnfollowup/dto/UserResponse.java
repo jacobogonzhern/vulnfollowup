@@ -3,10 +3,6 @@ package com.vulnfollowup.dto;
 import com.vulnfollowup.domain.AppUser;
 import com.vulnfollowup.domain.RoleName;
 
-/**
- * Datos de un usuario que se envían al cliente (schema User del contrato).
- * No incluye el hash de la contraseña: nunca debe salir del servidor.
- */
 public class UserResponse {
 
     private Long id;
