@@ -1,0 +1,1271 @@
+openapi: 3.0.3
+info:
+  title: VulnFollowUp API
+  version: 1.0.0
+  description: |
+    REST contract shared by the web client (SPA) and the Android app.
+
+    **Authentication.** Call `POST /api/auth/login` and send the returned token in every
+    other request: `Authorization: Bearer <token>`.
+
+    **Roles.** Each operation says which roles may call it. The backend always checks the
+    role from the token; the clients' own checks are only for the interface.
+
+    | Role | Can do |
+    |---|---|
+    | ADMIN | Everything, including ICT providers and imports |
+    | ANALYST | Create and edit assets and vulnerabilities, CVSS, remediation |
+    | VIEWER | Read only |
+
+    **Concurrency.** Vulnerabilities carry a `version` number. Any request that changes one
+    must send the `version` it read; if someone changed it in the meantime the API answers
+    `409 Conflict` and the client must reload it (optimistic locking).
+
+    **Values.** Status, severity and other fixed values use the same codes as the database
+    (for example `PENDIENTE_REMEDIACION`, `CRITICA`). Dates use ISO 8601.
+  contact:
+    name: VulnFollowUp team (2.º DAM, Nebrija)
+servers:
+  - url: https://localhost:8443
+    description: Local development
+tags:
+  - name: Auth
+    description: Login and current user
+  - name: Users
+    description: Users that can be assigned to a vulnerability
+  - name: Assets
+    description: Assets (APIs, servers, databases...) that vulnerabilities affect
+  - name: Vulnerabilities
+    description: Registration, filters, editing and remediation workflow
+  - name: CVSS
+    description: CVSS Base assessments (v3.1 or v4.0)
+  - name: Remediation
+    description: Comments and evidence
+  - name: Dashboard
+    description: Metrics for the clients
+  - name: ICT Providers
+    description: ICT providers register required by DORA
+  - name: Imports
+    description: Bulk JSON import running in the background
+  - name: Reports
+    description: Report of open and pending vulnerabilities
+security:
+  - bearerAuth: []
+
+paths:
+  # ---------------------------------------------------------------- Auth
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in and get a token
+      description: 'Roles: public.'
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+            example: { username: analyst1, password: '********' }
+      responses:
+        '200':
+          description: Correct credentials
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401':
+          description: Wrong username or password, or user deactivated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example:
+                timestamp: '2026-11-02T18:00:00Z'
+                status: 401
+                error: Unauthorized
+                message: Usuario o contraseña incorrectos
+                path: /api/auth/login
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Data of the logged-in user
+      description: 'Roles: ADMIN, ANALYST, VIEWER.'
+      operationId: getCurrentUser
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  # ---------------------------------------------------------------- Users
+  /api/users:
+    get:
+      tags: [Users]
+      summary: List active users (to choose an assignee)
+      description: 'Roles: ADMIN, ANALYST.'
+      operationId: listUsers
+      parameters:
+        - name: role
+          in: query
+          schema: { $ref: '#/components/schemas/Role' }
+      responses:
+        '200':
+          description: Users
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/UserSummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  # ---------------------------------------------------------------- Assets
+  /api/assets:
+    get:
+      tags: [Assets]
+      summary: List assets with filters
+      description: 'Roles: ADMIN, ANALYST, VIEWER.'
+      operationId: listAssets
+      parameters:
+        - name: type
+          in: query
+          schema: { $ref: '#/components/schemas/AssetType' }
+        - name: environment
+          in: query
+          schema: { $ref: '#/components/schemas/Environment' }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/AssetStatus' }
+        - name: providerId
+          in: query
+          schema: { type: integer, format: int64 }
+        - name: search
+          in: query
+          description: Text contained in the name
+          schema: { type: string }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Sort'
+      responses:
+        '200':
+          description: Page of assets
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AssetPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Assets]
+      summary: Register an asset
+      description: 'Roles: ADMIN, ANALYST. New assets are ACTIVE.'
+      operationId: createAsset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AssetRequest' }
+            example:
+              name: API de pagos
+              type: API
+              owner: Equipo de pagos
+              environment: PROD
+              internetExposed: true
+              providerId: 1
+      responses:
+        '201':
+          description: Asset created
+          headers:
+            Location: { $ref: '#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Asset' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/assets/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Assets]
+      summary: Asset detail
+      description: 'Roles: ADMIN, ANALYST, VIEWER.'
+      operationId: getAsset
+      responses:
+        '200':
+          description: Asset
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Asset' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Assets]
+      summary: Edit an asset
+      description: 'Roles: ADMIN, ANALYST.'
+      operationId: updateAsset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AssetRequest' }
+      responses:
+        '200':
+          description: Asset updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Asset' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/assets/{id}/status:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags: [Assets]
+      summary: Activate or deactivate an asset
+      description: 'Roles: ADMIN, ANALYST. Assets are never deleted, only deactivated, so their history is kept.'
+      operationId: changeAssetStatus
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { $ref: '#/components/schemas/AssetStatus' }
+            example: { status: INACTIVE }
+      responses:
+        '200':
+          description: Status changed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Asset' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ---------------------------------------------------------------- Vulnerabilities
+  /api/vulnerabilities:
+    get:
+      tags: [Vulnerabilities]
+      summary: List vulnerabilities with combined filters
+      description: 'Roles: ADMIN, ANALYST, VIEWER. All filters are optional and are combined with AND.'
+      operationId: listVulnerabilities
+      parameters:
+        - name: severity
+          in: query
+          description: One or more severities (repeat the parameter)
+          schema:
+            type: array
+            items: { $ref: '#/components/schemas/Severity' }
+          style: form
+          explode: true
+        - name: status
+          in: query
+          description: One or more statuses (repeat the parameter)
+          schema:
+            type: array
+            items: { $ref: '#/components/schemas/VulnerabilityStatus' }
+          style: form
+          explode: true
+        - name: assetId
+          in: query
+          schema: { type: integer, format: int64 }
+        - name: providerId
+          in: query
+          schema: { type: integer, format: int64 }
+        - name: assigneeId
+          in: query
+          schema: { type: integer, format: int64 }
+        - name: minScore
+          in: query
+          schema: { type: number, format: double, minimum: 0, maximum: 10 }
+        - name: maxScore
+          in: query
+          schema: { type: number, format: double, minimum: 0, maximum: 10 }
+        - name: search
+          in: query
+          description: Text contained in the identifier or the title
+          schema: { type: string }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: sort
+          in: query
+          description: 'Field and direction. Allowed fields: baseScore, targetDate, createdAt, identifier.'
+          schema: { type: string, default: 'baseScore,desc' }
+          example: 'targetDate,asc'
+      responses:
+        '200':
+          description: Page of vulnerabilities
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VulnerabilityPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Vulnerabilities]
+      summary: Register a vulnerability
+      description: |
+        Roles: ADMIN, ANALYST. The vulnerability is created ABIERTA. If `assessment` is sent it is
+        saved as the current CVSS assessment; the backend checks that score and severity match the
+        official scale and that the vector starts with `CVSS:3.1/` or `CVSS:4.0/`.
+      operationId: createVulnerability
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VulnerabilityCreateRequest' }
+            example:
+              identifier: CVE-2021-44228
+              title: Log4Shell en el servidor de aplicaciones
+              description: Ejecución remota de código en Apache Log4j 2.
+              publishedDate: '2021-12-10'
+              assetIds: [1, 2]
+              references: ['https://nvd.nist.gov/vuln/detail/CVE-2021-44228']
+              assessment:
+                cvssVersion: '3.1'
+                vector: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H'
+                baseScore: 10.0
+                severity: CRITICA
+      responses:
+        '201':
+          description: Vulnerability created
+          headers:
+            Location: { $ref: '#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VulnerabilityDetail' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/vulnerabilities/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Vulnerabilities]
+      summary: Full detail of a vulnerability
+      description: 'Roles: ADMIN, ANALYST, VIEWER. Includes affected assets, references and the current CVSS assessment.'
+      operationId: getVulnerability
+      responses:
+        '200':
+          description: Vulnerability
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VulnerabilityDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Vulnerabilities]
+      summary: Edit the data of a vulnerability
+      description: 'Roles: ADMIN, ANALYST. Status and CVSS have their own endpoints. Requires `version`.'
+      operationId: updateVulnerability
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VulnerabilityUpdateRequest' }
+      responses:
+        '200':
+          description: Vulnerability updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VulnerabilityDetail' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/VersionConflict' }
+  /api/vulnerabilities/{id}/status:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags: [Vulnerabilities]
+      summary: Change the remediation status
+      description: |
+        Roles: ADMIN, ANALYST. Saves a remediation comment with the old and the new status.
+        Allowed changes: ABIERTA → PENDIENTE_REMEDIACION → RESUELTA → CERRADA, and back to
+        ABIERTA from PENDIENTE_REMEDIACION or RESUELTA if the fix did not work. Any other change
+        returns 400. Requires `version` (409 if it is out of date).
+      operationId: changeVulnerabilityStatus
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StatusChangeRequest' }
+            example:
+              status: RESUELTA
+              comment: Actualizado Log4j a 2.17.1 en el servidor.
+              evidence: 'https://intranet.example/tickets/1234'
+              version: 3
+      responses:
+        '200':
+          description: Status changed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VulnerabilityDetail' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/VersionConflict' }
+  /api/vulnerabilities/{id}/assignment:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags: [Vulnerabilities]
+      summary: Assign a responsible person and a target date
+      description: 'Roles: ADMIN, ANALYST. Send `assigneeId: null` to remove the assignee. Requires `version`.'
+      operationId: assignVulnerability
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AssignmentRequest' }
+            example: { assigneeId: 2, targetDate: '2026-11-30', version: 3 }
+      responses:
+        '200':
+          description: Assignment saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VulnerabilityDetail' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/VersionConflict' }
+
+  # ---------------------------------------------------------------- CVSS
+  /api/vulnerabilities/{id}/assessment:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      tags: [CVSS]
+      summary: Save a new CVSS Base assessment
+      description: |
+        Roles: ADMIN, ANALYST. The new assessment becomes the current one and the previous one is
+        kept in the history. The backend rejects (400) a vector that does not match `cvssVersion`
+        or a severity that does not match the score:
+        NINGUNA 0.0 · BAJA 0.1–3.9 · MEDIA 4.0–6.9 · ALTA 7.0–8.9 · CRITICA 9.0–10.0.
+      operationId: createAssessment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AssessmentRequest' }
+            example:
+              cvssVersion: '3.1'
+              vector: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H'
+              baseScore: 9.8
+              severity: CRITICA
+      responses:
+        '201':
+          description: Assessment saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Assessment' }
+        '400':
+          description: Invalid assessment
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example:
+                timestamp: '2026-11-02T18:00:00Z'
+                status: 400
+                error: Bad Request
+                message: La severidad no corresponde con la puntuación
+                path: /api/vulnerabilities/12/assessment
+                details:
+                  - { field: severity, message: 'Con 9.8 la severidad debe ser CRITICA, no BAJA' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/vulnerabilities/{id}/assessments:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [CVSS]
+      summary: History of CVSS assessments
+      description: 'Roles: ADMIN, ANALYST, VIEWER. Newest first.'
+      operationId: listAssessments
+      responses:
+        '200':
+          description: Assessments
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Assessment' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ---------------------------------------------------------------- Remediation
+  /api/vulnerabilities/{id}/comments:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Remediation]
+      summary: Remediation comments
+      description: 'Roles: ADMIN, ANALYST, VIEWER. Newest first.'
+      operationId: listComments
+      responses:
+        '200':
+          description: Comments
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Comment' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Remediation]
+      summary: Add a comment or evidence without changing the status
+      description: 'Roles: ADMIN, ANALYST.'
+      operationId: addComment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommentRequest' }
+            example: { comment: Parche probado en PRE, evidence: 'https://intranet.example/tickets/1234' }
+      responses:
+        '201':
+          description: Comment added
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Comment' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ---------------------------------------------------------------- Dashboard
+  /api/dashboard/summary:
+    get:
+      tags: [Dashboard]
+      summary: Metrics for the dashboard
+      description: 'Roles: ADMIN, ANALYST, VIEWER. Counts by severity (current assessment) and by status.'
+      operationId: getDashboardSummary
+      responses:
+        '200':
+          description: Summary
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DashboardSummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  # ---------------------------------------------------------------- ICT providers
+  /api/providers:
+    get:
+      tags: [ICT Providers]
+      summary: List ICT providers with their assets
+      description: 'Roles: ADMIN, ANALYST, VIEWER.'
+      operationId: listProviders
+      parameters:
+        - name: criticality
+          in: query
+          schema: { $ref: '#/components/schemas/Criticality' }
+        - name: flagged
+          in: query
+          description: Only providers marked by the business rule
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: Providers
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Provider' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [ICT Providers]
+      summary: Register an ICT provider
+      description: 'Roles: ADMIN.'
+      operationId: createProvider
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProviderRequest' }
+            example:
+              name: HostingSur S.L.
+              service: Alojamiento de la API de pagos
+              criticality: ALTA
+              contractRef: CT-2026-014
+              contractEnd: '2027-12-31'
+              nextReviewDate: '2027-03-15'
+              contactName: Laura Pérez
+              contactEmail: soporte@hostingsur.example
+      responses:
+        '201':
+          description: Provider created
+          headers:
+            Location: { $ref: '#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Provider' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/providers/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [ICT Providers]
+      summary: Provider detail
+      description: 'Roles: ADMIN, ANALYST, VIEWER.'
+      operationId: getProvider
+      responses:
+        '200':
+          description: Provider
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Provider' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [ICT Providers]
+      summary: Edit a provider
+      description: 'Roles: ADMIN. Linking a provider to an asset is done from the asset (`providerId`).'
+      operationId: updateProvider
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProviderRequest' }
+      responses:
+        '200':
+          description: Provider updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Provider' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/providers/{id}/report:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [ICT Providers]
+      summary: Pending vulnerabilities of a provider
+      description: |
+        Roles: ADMIN, ANALYST, VIEWER. Vulnerabilities not RESUELTA or CERRADA in the provider's
+        assets, ordered by score (highest first) and target date.
+
+        **Business rule (DORA):** the provider is flagged (`flagged: true`) when its criticality is
+        ALTA and it has an open CRITICA vulnerability, or when `nextReviewDate` has already passed.
+      operationId: getProviderReport
+      responses:
+        '200':
+          description: Report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProviderReport' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ---------------------------------------------------------------- Imports
+  /api/imports:
+    post:
+      tags: [Imports]
+      summary: Start a JSON import of vulnerabilities
+      description: |
+        Roles: ADMIN. The file is processed in the background; the answer is `202 Accepted` with the
+        job id. Every record is validated; if any record is invalid nothing is saved (rollback) and
+        the job ends FALLIDA with the list of errors.
+      operationId: startImport
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: JSON file with an array of ImportRecord
+      responses:
+        '202':
+          description: Import accepted
+          headers:
+            Location: { $ref: '#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportJob' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/imports/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Imports]
+      summary: Status of an import
+      description: 'Roles: ADMIN. The client polls this endpoint until the status is COMPLETADA or FALLIDA.'
+      operationId: getImport
+      responses:
+        '200':
+          description: Import job
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportJob' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/imports/stats:
+    get:
+      tags: [Imports]
+      summary: Counters of all imports since the server started
+      description: |
+        Roles: ADMIN. The counters are shared by the threads that process the imports in the background
+        (thread-safe `AtomicInteger`s). `inProgress` is the number of jobs queued or being processed.
+      operationId: getImportStats
+      responses:
+        '200':
+          description: Counters
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  inProgress: { type: integer, example: 0 }
+                  completed: { type: integer, example: 3 }
+                  failed: { type: integer, example: 1 }
+                  importedRecords: { type: integer, example: 63 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  # ---------------------------------------------------------------- Reports
+  /api/reports/pending:
+    get:
+      tags: [Reports]
+      summary: Download the report of open and pending vulnerabilities
+      description: 'Roles: ADMIN, ANALYST. Generated by an external process; used as evidence in the demo.'
+      operationId: downloadPendingReport
+      parameters:
+        - name: format
+          in: query
+          schema: { type: string, enum: [csv, html], default: csv }
+      responses:
+        '200':
+          description: Report file
+          content:
+            text/csv:
+              schema: { type: string, format: binary }
+            text/html:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500':
+          description: The report process failed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  headers:
+    Location:
+      description: URL of the created resource
+      schema: { type: string }
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64, minimum: 1 }
+    Page:
+      name: page
+      in: query
+      description: Page number, starting at 0
+      schema: { type: integer, minimum: 0, default: 0 }
+    Size:
+      name: size
+      in: query
+      description: Items per page
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    Sort:
+      name: sort
+      in: query
+      description: 'Field and direction, for example `name,asc`'
+      schema: { type: string }
+
+  responses:
+    BadRequest:
+      description: Invalid data (validation errors in `details`)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example:
+            timestamp: '2026-11-02T18:00:00Z'
+            status: 400
+            error: Bad Request
+            message: Datos no válidos
+            path: /api/assets
+            details:
+              - { field: name, message: El nombre es obligatorio }
+    Unauthorized:
+      description: Missing, invalid or expired token
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    Forbidden:
+      description: The user's role cannot do this
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example:
+            timestamp: '2026-11-02T18:00:00Z'
+            status: 403
+            error: Forbidden
+            message: Tu rol no permite esta acción
+            path: /api/providers
+    NotFound:
+      description: The resource does not exist
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    Conflict:
+      description: Duplicated unique value (name, identifier, username...)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example:
+            timestamp: '2026-11-02T18:00:00Z'
+            status: 409
+            error: Conflict
+            message: Ya existe un activo con ese nombre
+            path: /api/assets
+    VersionConflict:
+      description: Someone changed the vulnerability since you read it; reload it and try again
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example:
+            timestamp: '2026-11-02T18:00:00Z'
+            status: 409
+            error: Conflict
+            message: Otro usuario ha modificado la vulnerabilidad. Recárgala y vuelve a intentarlo.
+            path: /api/vulnerabilities/12/status
+
+  schemas:
+    # ------------------------------------------------ enums (same codes as the database)
+    Role:
+      type: string
+      enum: [ADMIN, ANALYST, VIEWER]
+    AssetType:
+      type: string
+      enum: [API, SERVIDOR, BASE_DATOS, APLICACION_WEB, OTRO]
+    Environment:
+      type: string
+      enum: [PROD, PRE, DEV]
+    AssetStatus:
+      type: string
+      enum: [ACTIVE, INACTIVE]
+    VulnerabilityStatus:
+      type: string
+      enum: [ABIERTA, PENDIENTE_REMEDIACION, RESUELTA, CERRADA]
+    Severity:
+      type: string
+      enum: [NINGUNA, BAJA, MEDIA, ALTA, CRITICA]
+    CvssVersion:
+      type: string
+      enum: ['3.1', '4.0']
+    Criticality:
+      type: string
+      enum: [ALTA, MEDIA, BAJA]
+    ImportStatus:
+      type: string
+      enum: [PENDIENTE, EN_CURSO, COMPLETADA, FALLIDA]
+
+    # ------------------------------------------------ errors and pages
+    ErrorResponse:
+      type: object
+      required: [timestamp, status, error, message, path]
+      properties:
+        timestamp: { type: string, format: date-time }
+        status: { type: integer, example: 400 }
+        error: { type: string, example: Bad Request }
+        message: { type: string, description: Text that the client can show to the user }
+        path: { type: string }
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }
+    PageInfo:
+      type: object
+      properties:
+        page: { type: integer, example: 0 }
+        size: { type: integer, example: 20 }
+        totalElements: { type: integer, format: int64, example: 23 }
+        totalPages: { type: integer, example: 2 }
+
+    # ------------------------------------------------ auth and users
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string, maxLength: 50 }
+        password: { type: string, format: password }
+    LoginResponse:
+      type: object
+      properties:
+        token: { type: string, description: 'JWT to send as `Authorization: Bearer <token>`' }
+        tokenType: { type: string, example: Bearer }
+        expiresIn: { type: integer, description: Seconds until the token expires, example: 3600 }
+        user: { $ref: '#/components/schemas/User' }
+    User:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        username: { type: string, example: analyst1 }
+        fullName: { type: string, example: Ana López }
+        email: { type: string, format: email }
+        role: { $ref: '#/components/schemas/Role' }
+        active: { type: boolean }
+    UserSummary:
+      type: object
+      properties:
+        id: { type: integer, format: int64, example: 2 }
+        username: { type: string, example: analyst1 }
+        fullName: { type: string, example: Ana López }
+
+    # ------------------------------------------------ assets
+    AssetRequest:
+      type: object
+      required: [name, type, owner, environment]
+      properties:
+        name: { type: string, maxLength: 120 }
+        type: { $ref: '#/components/schemas/AssetType' }
+        owner: { type: string, maxLength: 100, description: Person or team responsible for the asset }
+        environment: { $ref: '#/components/schemas/Environment' }
+        internetExposed: { type: boolean, default: false }
+        providerId: { type: integer, format: int64, nullable: true }
+    Asset:
+      type: object
+      properties:
+        id: { type: integer, format: int64, example: 1 }
+        name: { type: string, example: API de pagos }
+        type: { $ref: '#/components/schemas/AssetType' }
+        owner: { type: string, example: Equipo de pagos }
+        environment: { $ref: '#/components/schemas/Environment' }
+        status: { $ref: '#/components/schemas/AssetStatus' }
+        internetExposed: { type: boolean }
+        provider: { $ref: '#/components/schemas/ProviderSummary' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    AssetSummary:
+      type: object
+      properties:
+        id: { type: integer, format: int64, example: 1 }
+        name: { type: string, example: API de pagos }
+        environment: { $ref: '#/components/schemas/Environment' }
+    AssetPage:
+      allOf:
+        - $ref: '#/components/schemas/PageInfo'
+        - type: object
+          properties:
+            content:
+              type: array
+              items: { $ref: '#/components/schemas/Asset' }
+
+    # ------------------------------------------------ vulnerabilities
+    VulnerabilityCreateRequest:
+      type: object
+      required: [identifier, title, assetIds]
+      properties:
+        identifier:
+          type: string
+          maxLength: 30
+          description: CVE (CVE-AAAA-NNNN) or internal identifier (VFU-NNNN)
+          pattern: '^(CVE-\d{4}-\d{4,}|VFU-\d{4,})$'
+        title: { type: string, maxLength: 200 }
+        description: { type: string }
+        publishedDate: { type: string, format: date }
+        assetIds:
+          type: array
+          minItems: 1
+          items: { type: integer, format: int64 }
+        references:
+          type: array
+          items: { type: string, format: uri, maxLength: 500 }
+        assigneeId: { type: integer, format: int64, nullable: true }
+        targetDate: { type: string, format: date, nullable: true }
+        assessment: { $ref: '#/components/schemas/AssessmentRequest' }
+    VulnerabilityUpdateRequest:
+      type: object
+      required: [title, assetIds, version]
+      properties:
+        title: { type: string, maxLength: 200 }
+        description: { type: string }
+        publishedDate: { type: string, format: date }
+        assetIds:
+          type: array
+          minItems: 1
+          items: { type: integer, format: int64 }
+        references:
+          type: array
+          items: { type: string, format: uri, maxLength: 500 }
+        version: { type: integer, description: Version read by the client }
+    StatusChangeRequest:
+      type: object
+      required: [status, comment, version]
+      properties:
+        status: { $ref: '#/components/schemas/VulnerabilityStatus' }
+        comment: { type: string, minLength: 1 }
+        evidence: { type: string, maxLength: 500, description: Short evidence or link }
+        version: { type: integer }
+    AssignmentRequest:
+      type: object
+      required: [version]
+      properties:
+        assigneeId: { type: integer, format: int64, nullable: true }
+        targetDate: { type: string, format: date, nullable: true }
+        version: { type: integer }
+    Priority:
+      type: string
+      enum: [ALTA, MEDIA, BAJA]
+      description: |
+        Operational priority, different from the CVSS severity. Starts from the severity
+        (NINGUNA/BAJA = 0, MEDIA = 1, ALTA/CRITICA = 2) and adds 1 if any asset is PROD,
+        1 if any asset is exposed to the Internet and 1 if the target date has passed (only while
+        the vulnerability is pending). Result: 0 = BAJA, 1 = MEDIA, 2 or more = ALTA.
+    VulnerabilitySummary:
+      type: object
+      description: Row of the list
+      properties:
+        id: { type: integer, format: int64, example: 12 }
+        identifier: { type: string, example: VFU-0012 }
+        title: { type: string }
+        status: { $ref: '#/components/schemas/VulnerabilityStatus' }
+        baseScore: { type: number, format: double, nullable: true, example: 9.8 }
+        severity:
+          allOf: [{ $ref: '#/components/schemas/Severity' }]
+          nullable: true
+        priority:
+          $ref: '#/components/schemas/Priority'
+        assignee: { $ref: '#/components/schemas/UserSummary' }
+        targetDate: { type: string, format: date, nullable: true }
+        assets:
+          type: array
+          items: { $ref: '#/components/schemas/AssetSummary' }
+        version: { type: integer, example: 3 }
+    VulnerabilityDetail:
+      allOf:
+        - $ref: '#/components/schemas/VulnerabilitySummary'
+        - type: object
+          properties:
+            description: { type: string }
+            publishedDate: { type: string, format: date }
+            references:
+              type: array
+              items: { type: string }
+            currentAssessment: { $ref: '#/components/schemas/Assessment' }
+            createdBy: { $ref: '#/components/schemas/UserSummary' }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+    VulnerabilityPage:
+      allOf:
+        - $ref: '#/components/schemas/PageInfo'
+        - type: object
+          properties:
+            content:
+              type: array
+              items: { $ref: '#/components/schemas/VulnerabilitySummary' }
+
+    # ------------------------------------------------ CVSS
+    AssessmentRequest:
+      type: object
+      required: [cvssVersion, vector, baseScore, severity]
+      properties:
+        cvssVersion: { $ref: '#/components/schemas/CvssVersion' }
+        vector:
+          type: string
+          maxLength: 200
+          description: Must start with `CVSS:3.1/` or `CVSS:4.0/`, as in `cvssVersion`
+        baseScore: { type: number, format: double, minimum: 0, maximum: 10, multipleOf: 0.1 }
+        severity: { $ref: '#/components/schemas/Severity' }
+    Assessment:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        cvssVersion: { $ref: '#/components/schemas/CvssVersion' }
+        vector: { type: string, example: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H' }
+        baseScore: { type: number, format: double, example: 9.8 }
+        severity: { $ref: '#/components/schemas/Severity' }
+        current: { type: boolean }
+        assessedBy: { $ref: '#/components/schemas/UserSummary' }
+        assessedAt: { type: string, format: date-time }
+
+    # ------------------------------------------------ remediation
+    CommentRequest:
+      type: object
+      required: [comment]
+      properties:
+        comment: { type: string, minLength: 1 }
+        evidence: { type: string, maxLength: 500 }
+    Comment:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        author: { $ref: '#/components/schemas/UserSummary' }
+        comment: { type: string }
+        evidence: { type: string, nullable: true }
+        statusFrom:
+          allOf: [{ $ref: '#/components/schemas/VulnerabilityStatus' }]
+          nullable: true
+        statusTo:
+          allOf: [{ $ref: '#/components/schemas/VulnerabilityStatus' }]
+          nullable: true
+        createdAt: { type: string, format: date-time }
+
+    # ------------------------------------------------ dashboard
+    DashboardSummary:
+      type: object
+      properties:
+        total: { type: integer, example: 23 }
+        bySeverity:
+          type: object
+          description: Number of vulnerabilities per severity of the current assessment
+          additionalProperties: { type: integer }
+          example: { CRITICA: 4, ALTA: 7, MEDIA: 8, BAJA: 3, NINGUNA: 1 }
+        byStatus:
+          type: object
+          additionalProperties: { type: integer }
+          example: { ABIERTA: 10, PENDIENTE_REMEDIACION: 6, RESUELTA: 4, CERRADA: 3 }
+        overdue: { type: integer, description: Open ones whose target date has passed, example: 2 }
+        flaggedProviders: { type: integer, example: 1 }
+
+    # ------------------------------------------------ ICT providers
+    ProviderRequest:
+      type: object
+      required: [name, service, criticality, nextReviewDate]
+      properties:
+        name: { type: string, maxLength: 120 }
+        service: { type: string, maxLength: 150 }
+        criticality: { $ref: '#/components/schemas/Criticality' }
+        contractRef: { type: string, maxLength: 50 }
+        contractEnd: { type: string, format: date }
+        nextReviewDate: { type: string, format: date }
+        contactName: { type: string, maxLength: 100 }
+        contactEmail: { type: string, format: email, maxLength: 120 }
+        active: { type: boolean, default: true }
+    ProviderSummary:
+      type: object
+      nullable: true
+      properties:
+        id: { type: integer, format: int64, example: 1 }
+        name: { type: string, example: HostingSur S.L. }
+    Provider:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        service: { type: string }
+        criticality: { $ref: '#/components/schemas/Criticality' }
+        contractRef: { type: string }
+        contractEnd: { type: string, format: date }
+        nextReviewDate: { type: string, format: date }
+        contactName: { type: string }
+        contactEmail: { type: string }
+        active: { type: boolean }
+        flagged: { type: boolean, description: Result of the DORA business rule }
+        flagReasons:
+          type: array
+          items: { type: string }
+          description: Why the provider is flagged (empty if it is not)
+        assets:
+          type: array
+          items: { $ref: '#/components/schemas/AssetSummary' }
+    PendingVulnerability:
+      type: object
+      description: Row of a provider report (a vulnerability not RESUELTA or CERRADA)
+      properties:
+        id: { type: integer, format: int64 }
+        identifier: { type: string, example: VFU-0001 }
+        title: { type: string }
+        status: { $ref: '#/components/schemas/VulnerabilityStatus' }
+        baseScore: { type: number, format: double, nullable: true, example: 9.8 }
+        severity:
+          allOf: [{ $ref: '#/components/schemas/Severity' }]
+          nullable: true
+        priority: { $ref: '#/components/schemas/Priority' }
+        targetDate: { type: string, format: date, nullable: true }
+        overdue: { type: boolean, description: true if the target date has passed }
+        assets:
+          type: array
+          items: { $ref: '#/components/schemas/AssetSummary' }
+    ProviderReport:
+      type: object
+      properties:
+        provider: { $ref: '#/components/schemas/Provider' }
+        flagged: { type: boolean }
+        flagReasons:
+          type: array
+          items: { type: string }
+          example: ['Criticidad ALTA con vulnerabilidades CRITICA abiertas']
+        pending:
+          type: array
+          items: { $ref: '#/components/schemas/PendingVulnerability' }
+        generatedAt: { type: string, format: date-time }
+
+    # ------------------------------------------------ imports
+    ImportRecord:
+      type: object
+      description: One element of the JSON file
+      required: [identifier, title, assetNames, cvssVersion, vector, baseScore, severity, status]
+      properties:
+        identifier: { type: string, example: VFU-0001 }
+        title: { type: string }
+        description: { type: string }
+        publishedDate: { type: string, format: date }
+        assetNames:
+          type: array
+          items: { type: string }
+          example: [API de pagos]
+        cvssVersion: { $ref: '#/components/schemas/CvssVersion' }
+        vector: { type: string }
+        baseScore: { type: number, format: double }
+        severity: { $ref: '#/components/schemas/Severity' }
+        status: { $ref: '#/components/schemas/VulnerabilityStatus' }
+        references:
+          type: array
+          items: { type: string }
+    ImportJob:
+      type: object
+      properties:
+        id: { type: integer, format: int64, example: 5 }
+        fileName: { type: string, example: vulnerabilidades.json }
+        status: { $ref: '#/components/schemas/ImportStatus' }
+        totalRecords: { type: integer, nullable: true, example: 20 }
+        importedRecords: { type: integer, nullable: true, example: 0 }
+        errors:
+          type: array
+          items: { type: string }
+          example: ['Registro 7: la severidad no corresponde con la puntuación 9.8']
+        startedBy: { $ref: '#/components/schemas/UserSummary' }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time, nullable: true }
