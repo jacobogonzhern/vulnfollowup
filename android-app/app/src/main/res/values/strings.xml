@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">VulnFollowUp</string>
+    <string name="home_empty">Todavía no hay contenido disponible.</string>
+    <string name="open_about">Acerca de VulnFollowUp</string>
+    <string name="about_title">Acerca de VulnFollowUp</string>
+    <string name="about_description">Seguimiento de vulnerabilidades.</string>
+    <string name="backend_pending">La conexión con el servicio estará disponible más adelante.</string>
+    <string name="back_home">Volver al inicio</string>
+    <string name="login_title">Iniciar sesión</string>
+    <string name="login_username">Usuario</string>
+    <string name="login_password">Contraseña</string>
+    <string name="login_submit">Entrar</string>
+    <string name="login_loading">Conectando…</string>
+    <string name="login_required">Introduce el usuario y la contraseña.</string>
+    <string name="login_username_long">El usuario admite un máximo de 50 caracteres.</string>
+    <string name="login_credentials">Usuario o contraseña incorrectos, o cuenta desactivada.</string>
+    <string name="login_network">No se ha podido conectar. Comprueba la conexión y vuelve a intentarlo.</string>
+    <string name="login_server">El servicio no ha podido completar el acceso. Inténtalo más tarde.</string>
+    <string name="login_response">La respuesta del servicio no es válida. No se ha iniciado sesión.</string>
+    <string name="logout">Cerrar sesión</string>
+    <string name="session_user">Sesión: %1$s · %2$s</string>
+</resources>

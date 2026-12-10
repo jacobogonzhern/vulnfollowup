@@ -1,5 +1,9 @@
 # Declaración de uso de inteligencia artificial
 
+## Actualización C06/C07 — 17/11/2026
+
+He utilizado OpenAI Codex/ChatGPT para preparar listado, filtros, detalle, repositorios, pruebas y documentación Android. Codex ejecutó desde Android Studio la compilación, las 25 pruebas unitarias (12 nuevas), 8 instrumentadas (5 nuevas) y lint (0 errores, 17 avisos). Los datos de demostración son sintéticos. La conexión real con A09 y la revisión humana siguen pendientes. Los resultados se recogen en docs/evidencias/C06-C07/; no atribuyo al alumno comprobaciones realizadas por la herramienta.
+
 Registro de cada uso de herramientas de IA durante el proyecto: qué herramienta, para qué y qué revisamos o corregimos nosotros.
 
 | Fecha | Herramienta | Para qué la usamos | Qué revisamos o corregimos |
@@ -17,3 +21,5 @@ Registro de cada uso de herramientas de IA durante el proyecto: qué herramienta
 | 2026-11-23 | Asistente de IA | Scripts de medición de A11 (`generar-datos.ps1` y `medir.ps1`) y redacción de `mediciones.md` | El equipo ejecutó las mediciones en su ordenador, revisó que los datos de la tabla coincidieran con la salida de los scripts y comprobó que el método se puede repetir para el «después» de la A17 |
 | 2026-11-30 | Asistente de IA | Código de A12: proveedores TIC (controlador, servicio con la regla DORA, informe), dashboard con consultas de agregación, `PriorityCalculator` y sus tests | El equipo revisó la regla y la fórmula frente al apartado 4, 10 y 11.5 del enunciado y al contrato A06, ejecutó `./mvnw test` con la base de datos arrancada y comprobó los endpoints en Swagger UI |
 | 2026-12-09 | Asistente de IA | Código de A13 y A14: HTTPS con certificado de `keytool`, importación en segundo plano con `ExecutorService`, contadores de importaciones con variables atómicas y su test de condición de carrera, DAO con `JdbcTemplate` para el dashboard, `schema.sql`/`data.sql`, colección de Postman y README en inglés | El equipo revisó el mecanismo de sincronización y la configuración SSL frente a los requisitos del hito, ejecutó `./mvnw test` y la colección de Postman contra `https://localhost:8443` y siguió el README para levantar el proyecto |
+| 2026-10-25 | OpenAI Codex / ChatGPT | Implementación asistida del esqueleto Android C01: navegación, ViewModel, Retrofit, pruebas, comentarios en primera persona, documentación y preparación de la integración Git | Codex ejecutó compilación, instalación, navegación manual, 3 pruebas unitarias, 2 instrumentadas y lint en Android Studio. Corrigió la incompatibilidad de Espresso y documentó 18 avisos de lint. La revisión humana del código, su comprensión para la defensa y la revisión de la PR por un compañero siguen pendientes; no atribuyo al alumno verificaciones que ejecutó la herramienta. |
+| 2026-11-04 | OpenAI Codex / ChatGPT | Implementación, comentarios, pruebas y documentación del login Android C03 | Codex ejecutó compilación, 13 unitarias, 3 instrumentadas y lint (0 errores, 19 avisos); corrigió dos errores lint y la integración de navegación detectada por las pruebas. Capturas con red simulada. A05, API 26, dispositivo físico y revisión humana pendientes. |

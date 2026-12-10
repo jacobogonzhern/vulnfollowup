@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="3" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-11-04T08:45:37" hostname="localhost">
+  <testsuite name="com.vulnfollowup.android.ExampleInstrumentedTest" tests="1" failures="0" errors="0" skipped="0" time="0.001" timestamp="2026-11-04T08:45:37" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="useAppContext" classname="com.vulnfollowup.android.ExampleInstrumentedTest" time="0.001" />
+  </testsuite>
+  <testsuite name="com.vulnfollowup.android.SkeletonNavigationTest" tests="2" failures="0" errors="0" skipped="0" time="27.086" timestamp="2026-11-04T08:45:37" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="showsLoadingAndCredentialsError" classname="com.vulnfollowup.android.SkeletonNavigationTest" time="14.712" />
+    <testcase name="loginNavigationAndLogout" classname="com.vulnfollowup.android.SkeletonNavigationTest" time="12.374" />
+  </testsuite>
+</testsuites>

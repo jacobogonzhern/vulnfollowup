@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="2" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-10-25T11:45:01" hostname="localhost">
+  <testsuite name="com.vulnfollowup.android.ExampleInstrumentedTest" tests="1" failures="0" errors="0" skipped="0" time="0.002" timestamp="2026-10-25T11:45:01" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="useAppContext" classname="com.vulnfollowup.android.ExampleInstrumentedTest" time="0.002" />
+  </testsuite>
+  <testsuite name="com.vulnfollowup.android.SkeletonNavigationTest" tests="1" failures="0" errors="0" skipped="0" time="13.579" timestamp="2026-10-25T11:45:01" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="launchNavigateRecreateAndReturn" classname="com.vulnfollowup.android.SkeletonNavigationTest" time="13.579" />
+  </testsuite>
+</testsuites>

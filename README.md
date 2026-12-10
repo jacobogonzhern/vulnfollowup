@@ -43,6 +43,9 @@ More detail (stack versions, layers, concurrency and security): [`docs/memoria/f
 - IntelliJ IDEA or Maven 3.9 (the Maven Wrapper `mvnw` is included)
 - Postman (optional, to run the API tests)
 
+
+For the Android C01 skeleton: Android Studio, Android SDK Platform 37 and the configured JDK 25 Gradle toolchain. A device or emulator running API 26 or higher is required to run the app. The recorded device tests used API 37.
+
 ## Installation
 
 1. Clone the repository.
@@ -70,6 +73,19 @@ The API only answers over HTTPS (port `8443`); plain HTTP requests are rejected.
 - Android emulator: the host computer is `10.0.2.2` (already included in the certificate's alternative names).
 
 How it is configured: `server.ssl.*` in `backend/src/main/resources/application.yml` reads the keystore `backend/ssl/vulnfollowup.p12` (PKCS12). The keystore password comes from `SSL_KEYSTORE_PASSWORD` in `.env`. The `.p12` file and `.env` are in `.gitignore`: **never commit them**. To run without HTTPS on a computer that has no certificate (development only) set `SSL_ENABLED=false`; the API is then served over plain HTTP.
+
+### Android (C01)
+
+Open `android-app/` in Android Studio, let Gradle sync, select a device and run the `app` configuration. The skeleton starts without a backend or test credentials.
+
+On Windows, from `android-app/`:
+
+```powershell
+.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+.\gradlew.bat :app:connectedDebugAndroidTest
+```
+
+The second command requires a running emulator or connected device. Local SDK paths belong in `android-app/local.properties`, which is ignored by Git. See [Android setup](android-app/README.md) and [C01 validation evidence](docs/evidencias/C01/README.md).
 
 ## Configuration
 
