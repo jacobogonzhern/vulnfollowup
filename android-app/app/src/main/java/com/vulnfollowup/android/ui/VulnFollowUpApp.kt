@@ -1,5 +1,11 @@
 package com.vulnfollowup.android.ui
 
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,6 +45,13 @@ private object Routes {
 @Composable
 fun VulnFollowUpApp(appViewModel: AppViewModel = viewModel(), loginViewModel: LoginViewModel = viewModel()) {
     val login by loginViewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val localNetworkPermission = "android.permission.ACCESS_LOCAL_NETWORK"
+    var networkPermissionDenied by rememberSaveable { mutableStateOf(false) }
+    val requestNetwork = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        networkPermissionDenied = !granted
+        if (granted) loginViewModel.submit()
+    }
     var demo by rememberSaveable { mutableStateOf(false) }
     if (BuildConfig.DEBUG && demo) {
         val repository = remember { DemoVulnerabilityRepository() }
@@ -60,7 +73,18 @@ fun VulnFollowUpApp(appViewModel: AppViewModel = viewModel(), loginViewModel: Lo
         if (login.user == null) {
             androidx.compose.foundation.layout.Box(Modifier.padding(innerPadding)) {
                 LoginScreen(login, loginViewModel::usernameChanged, loginViewModel::passwordChanged,
-                    loginViewModel::submit, if (BuildConfig.DEBUG) ({ demo = true }) else null)
+                    onLogin = {
+                        if (BuildConfig.DEBUG && Build.VERSION.SDK_INT >= 37 &&
+                            context.checkSelfPermission(localNetworkPermission) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            requestNetwork.launch(localNetworkPermission)
+                        } else {
+                            networkPermissionDenied = false
+                            loginViewModel.submit()
+                        }
+                    },
+                    onDemo = if (BuildConfig.DEBUG) ({ demo = true }) else null,
+                    localNetworkPermissionDenied = networkPermissionDenied)
             }
         } else NavHost(navController, startDestination = Routes.HOME, modifier = Modifier.padding(innerPadding)) {
             composable(Routes.HOME) {

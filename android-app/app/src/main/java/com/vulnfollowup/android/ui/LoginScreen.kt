@@ -16,7 +16,8 @@ import com.vulnfollowup.android.data.remote.LoginError
 
 @Composable
 fun LoginScreen(state: LoginUiState, onUsername: (String) -> Unit,
-    onPassword: (String) -> Unit, onLogin: () -> Unit, onDemo: (() -> Unit)? = null) {
+    onPassword: (String) -> Unit, onLogin: () -> Unit, onDemo: (() -> Unit)? = null,
+    localNetworkPermissionDenied: Boolean = false) {
     Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
@@ -40,6 +41,10 @@ fun LoginScreen(state: LoginUiState, onUsername: (String) -> Unit,
                 LoginError.RESPONSE -> R.string.login_response
             }
             Text(stringResource(message), color = MaterialTheme.colorScheme.error)
+        }
+        if (localNetworkPermissionDenied) {
+            Text("Permite el acceso a la red local para conectar con el servidor de pruebas.",
+                color = MaterialTheme.colorScheme.error)
         }
         Button(onClick = onLogin, enabled = !state.loading, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(if (state.loading) R.string.login_loading else R.string.login_submit))
