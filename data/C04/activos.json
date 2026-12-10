@@ -1,0 +1,42 @@
+[
+  {
+    "name": "API de pagos demo",
+    "type": "API",
+    "owner": "Equipo de pruebas",
+    "environment": "PROD",
+    "internetExposed": true,
+    "providerName": "Nube Demo"
+  },
+  {
+    "name": "Servidor de aplicaciones demo",
+    "type": "SERVIDOR",
+    "owner": "Equipo de pruebas",
+    "environment": "PROD",
+    "internetExposed": true,
+    "providerName": "Soporte Demo"
+  },
+  {
+    "name": "Base de datos demo",
+    "type": "BASE_DATOS",
+    "owner": "Equipo de pruebas",
+    "environment": "PRE",
+    "internetExposed": false,
+    "providerName": "Servicios Demo"
+  },
+  {
+    "name": "Portal web demo",
+    "type": "APLICACION_WEB",
+    "owner": "Equipo de pruebas",
+    "environment": "DEV",
+    "internetExposed": false,
+    "providerName": "Nube Demo"
+  },
+  {
+    "name": "Servicio interno demo",
+    "type": "OTRO",
+    "owner": "Equipo de pruebas",
+    "environment": "PROD",
+    "internetExposed": false,
+    "providerName": "Soporte Demo"
+  }
+]
