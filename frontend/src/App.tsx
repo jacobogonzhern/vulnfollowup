@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Login } from './pages/login';
 import { AssetsPage } from './pages/AssetPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { ProvidersPage } from './pages/ProvidersPage';
 import { VulnerabilitiesPage } from './pages/VulnerabilitiesPage';
 import { VulnerabilityCreatePage } from './pages/VulnerabilityCreatePage';
 import { VulnerabilityDetailPage } from './pages/VulnerabilityDetailPage';
@@ -22,6 +23,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/assets" element={<AssetsPage />} />
+        <Route path="/providers" element={<ProvidersPage />} />
         <Route path="/vulnerabilities" element={<VulnerabilitiesPage />} />
         <Route
           path="/vulnerabilities/new"
