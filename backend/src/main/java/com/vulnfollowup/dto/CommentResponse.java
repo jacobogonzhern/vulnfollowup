@@ -5,7 +5,6 @@ import com.vulnfollowup.domain.VulnerabilityStatus;
 
 import java.time.LocalDateTime;
 
-/** Comentario de remediación (schema Comment del contrato). statusFrom y statusTo son null si no cambió el estado. */
 public class CommentResponse {
 
     private Long id;

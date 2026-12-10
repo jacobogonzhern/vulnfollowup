@@ -13,7 +13,6 @@ spring:
     open-in-view: false
     properties:
       hibernate:
-        # Carga los activos de varias vulnerabilidades en una sola consulta (evita el problema N+1 del listado)
         default_batch_fetch_size: 50
   flyway:
     enabled: true
@@ -24,13 +23,11 @@ spring:
   data:
     web:
       pageable:
-        max-page-size: 100   # el contrato limita size a 100
+        max-page-size: 100
 
 server:
   port: ${SERVER_PORT:8443}
-  # HTTPS: certificado autofirmado de desarrollo creado con keytool (backend/ssl/generar-certificado.ps1).
-  # La contraseña del almacén NO se escribe aquí: viene del .env (SSL_KEYSTORE_PASSWORD).
-  # Sin certificado (solo desarrollo): SSL_ENABLED=false.
+  # Certificado creado con ssl/generar-certificado.ps1
   ssl:
     enabled: ${SSL_ENABLED:true}
     key-store: ${SSL_KEYSTORE:file:./ssl/vulnfollowup.p12}
@@ -38,18 +35,15 @@ server:
     key-store-password: ${SSL_KEYSTORE_PASSWORD:}
     key-alias: vulnfollowup
 
-# Seguridad (A05). La clave secreta NO se escribe aquí: se lee del .env (variable JWT_SECRET).
+# Las claves se leen del fichero .env
 app:
   jwt:
     secret: ${JWT_SECRET}
     expiration-minutes: 60
 
-  # Importación en segundo plano (A13): hilos del ExecutorService que procesa los ficheros JSON.
   import:
     threads: 2
 
-  # Carga inicial (A10, CU1). Los JSON de prueba están en data/ (raíz del repositorio). Solo se ejecuta con APP_SEED=true y si la base de datos no tiene vulnerabilidades.
-  # Las rutas de los ficheros van aquí, no en el código; se pueden cambiar por file:/ruta/al/fichero.json
   seed:
     enabled: ${APP_SEED:false}
     admin-username: admin1
@@ -63,7 +57,6 @@ management:
       exposure:
         include: health,info
 
-# Swagger UI: http://localhost:8443/swagger-ui/index.html
 springdoc:
   swagger-ui:
     urls:

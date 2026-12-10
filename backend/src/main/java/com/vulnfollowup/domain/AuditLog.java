@@ -13,7 +13,6 @@ import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
-/** Tabla audit_log: registro de las acciones realizadas (trazabilidad). */
 @Entity
 @Table(name = "audit_log")
 public class AuditLog {
@@ -22,7 +21,6 @@ public class AuditLog {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // El usuario puede ser null (por ejemplo, acciones del sistema)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private AppUser user;

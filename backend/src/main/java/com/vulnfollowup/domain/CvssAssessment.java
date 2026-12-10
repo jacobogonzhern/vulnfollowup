@@ -16,7 +16,6 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/** Tabla cvss_assessment: valoraciones CVSS de una vulnerabilidad. Solo una es la vigente. */
 @Entity
 @Table(name = "cvss_assessment")
 public class CvssAssessment {
@@ -29,14 +28,12 @@ public class CvssAssessment {
     @JoinColumn(name = "vulnerability_id", nullable = false)
     private Vulnerability vulnerability;
 
-    // "3.1" o "4.0". Es un String porque 3.1 no es un nombre válido de enum en Java.
     @Column(name = "cvss_version", nullable = false, length = 3)
     private String cvssVersion;
 
     @Column(nullable = false, length = 200)
     private String vector;
 
-    // NUMERIC(3,1): por ejemplo 9.8. Para decimales exactos se usa BigDecimal, no double.
     @Column(name = "base_score", nullable = false, precision = 3, scale = 1)
     private BigDecimal baseScore;
 
@@ -44,7 +41,6 @@ public class CvssAssessment {
     @Column(nullable = false, length = 8)
     private Severity severity;
 
-    // En la tabla la columna se llama is_current; en Java el campo es "current"
     @Column(name = "is_current", nullable = false)
     private boolean current = true;
 

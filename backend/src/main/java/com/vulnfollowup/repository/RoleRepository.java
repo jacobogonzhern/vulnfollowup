@@ -8,6 +8,5 @@ import java.util.Optional;
 
 public interface RoleRepository extends JpaRepository<Role, Short> {
 
-    // Spring genera el SQL a partir del nombre del método
     Optional<Role> findByName(RoleName name);
 }

@@ -2,7 +2,6 @@ package com.vulnfollowup.dto;
 
 import java.util.List;
 
-/** Página de activos (schema AssetPage del contrato: PageInfo + content). */
 public class AssetPage {
 
     private int page;

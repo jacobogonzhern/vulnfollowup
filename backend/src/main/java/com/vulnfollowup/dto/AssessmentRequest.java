@@ -7,10 +7,6 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 
-/**
- * Valoración CVSS Base que envía el cliente (schema AssessmentRequest del contrato).
- * Aquí solo se comprueba que los campos vengan; que sean coherentes entre sí lo decide CvssValidator.
- */
 public class AssessmentRequest {
 
     @NotBlank(message = "La versión CVSS es obligatoria")

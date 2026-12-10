@@ -5,7 +5,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/** Cambio de estado de una vulnerabilidad (schema StatusChangeRequest del contrato). */
 public class StatusChangeRequest {
 
     @NotNull(message = "El nuevo estado es obligatorio")

@@ -15,7 +15,6 @@ import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
-/** Tabla import_job: una importación de vulnerabilidades desde un fichero. */
 @Entity
 @Table(name = "import_job")
 public class ImportJob {

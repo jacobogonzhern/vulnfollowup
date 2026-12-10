@@ -4,7 +4,6 @@ import com.vulnfollowup.dto.ErrorDetail;
 
 import java.util.List;
 
-/** Datos que no pasan las reglas de negocio (CVSS incoherente, activo inactivo...). Es un 400 con details. */
 public class ValidationFailedException extends RuntimeException {
 
     private final List<ErrorDetail> details;

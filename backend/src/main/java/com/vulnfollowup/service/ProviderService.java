@@ -21,6 +21,7 @@ import com.vulnfollowup.repository.VulnerabilityRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -31,10 +32,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.HashMap;
 
-/**
- * Lógica de negocio de los proveedores TIC: alta, edición, consulta, regla DORA e informe.
- * El vínculo con los activos no se hace aquí: se hace desde el activo (providerId en PUT /api/assets/{id}).
- */
 @Service
 public class ProviderService {
 
@@ -52,14 +49,7 @@ public class ProviderService {
         this.assessmentRepository = assessmentRepository;
     }
 
-    // ---------------------------------------------------------------- regla de negocio DORA
-
-    /**
-     * LA REGLA DORA. Devuelve los motivos por los que el proveedor queda marcado; lista vacía = no marcado.
-     *   1. Criticidad ALTA y alguna vulnerabilidad CRITICA abierta en sus activos.
-     *   2. La fecha de revisión (nextReviewDate) ya ha pasado.
-     * Es un método estático que no usa la base de datos: se puede probar pasándole los datos directamente.
-     */
+    // Regla DORA: dice por qué un proveedor queda marcado
     public static List<String> flagReasons(Criticality criticality, boolean hasOpenCritical,
                                            LocalDate nextReviewDate, LocalDate today) {
         List<String> reasons = new ArrayList<>();
@@ -72,7 +62,6 @@ public class ProviderService {
         return reasons;
     }
 
-    /** Cuántos proveedores están marcados (lo usa el dashboard). */
     @Transactional(readOnly = true)
     public long countFlagged() {
         Set<Long> withCritical = providerRepository.findProviderIdsWithOpenCritical(VulnerabilityStatus.OPEN);
@@ -87,9 +76,6 @@ public class ProviderService {
         return count;
     }
 
-    // ---------------------------------------------------------------- consulta
-
-    /** Listado con sus activos. Filtros opcionales: criticality (en la BD) y flagged (después de aplicar la regla). */
     @Transactional(readOnly = true)
     public List<ProviderResponse> list(Criticality criticality, Boolean flagged) {
         List<IctProvider> providers = criticality == null
@@ -99,7 +85,6 @@ public class ProviderService {
             return List.of();
         }
 
-        // Dos consultas para todos los proveedores (en lugar de dos por cada uno)
         Set<Long> withCritical = providerRepository.findProviderIdsWithOpenCritical(VulnerabilityStatus.OPEN);
         List<Long> ids = new ArrayList<>();
         for (IctProvider provider : providers) {
@@ -107,7 +92,11 @@ public class ProviderService {
         }
         Map<Long, List<Asset>> assetsByProvider = new HashMap<>();
         for (Asset asset : assetRepository.findByProviderIdInOrderByName(ids)) {
-            assetsByProvider.computeIfAbsent(asset.getProvider().getId(), k -> new ArrayList<>()).add(asset);
+            Long providerId = asset.getProvider().getId();
+            if (!assetsByProvider.containsKey(providerId)) {
+                assetsByProvider.put(providerId, new ArrayList<>());
+            }
+            assetsByProvider.get(providerId).add(asset);
         }
 
         LocalDate today = LocalDate.now();
@@ -128,8 +117,6 @@ public class ProviderService {
         return toResponse(find(id));
     }
 
-    // ---------------------------------------------------------------- alta y edición
-
     @Transactional
     public ProviderResponse create(ProviderRequest request) {
         checkNameIsFree(request.getName().trim(), null);
@@ -148,12 +135,6 @@ public class ProviderService {
         return toResponse(provider);
     }
 
-    // ---------------------------------------------------------------- informe
-
-    /**
-     * Informe de un proveedor: sus vulnerabilidades pendientes (ni RESUELTA ni CERRADA), sin repetidas,
-     * de mayor a menor puntuación y después por fecha objetivo.
-     */
     @Transactional(readOnly = true)
     public ProviderReport report(Long id) {
         IctProvider provider = find(id);
@@ -184,24 +165,48 @@ public class ProviderService {
                     PriorityCalculator.isOverdue(true, v.getTargetDate(), today),
                     AssetSummary.sortedById(v.getAssets())));
         }
-        // Puntuación de mayor a menor (las que no tienen, al final) y, a igualdad, la fecha objetivo más próxima
-        pending.sort(Comparator
-                .comparing(PendingVulnerability::getBaseScore, Comparator.nullsLast(Comparator.reverseOrder()))
-                .thenComparing(PendingVulnerability::getTargetDate, Comparator.nullsLast(Comparator.naturalOrder())));
+        pending.sort(new PendingOrder());
 
         ProviderResponse providerResponse = toResponse(provider);
         return new ProviderReport(providerResponse, providerResponse.isFlagged(), providerResponse.getFlagReasons(),
                 pending, LocalDateTime.now());
     }
 
-    // ---------------------------------------------------------------- ayudas
+    private static class PendingOrder implements Comparator<PendingVulnerability> {
+
+        @Override
+        public int compare(PendingVulnerability a, PendingVulnerability b) {
+            BigDecimal scoreA = a.getBaseScore();
+            BigDecimal scoreB = b.getBaseScore();
+            if (scoreA == null && scoreB != null) {
+                return 1;
+            }
+            if (scoreA != null && scoreB == null) {
+                return -1;
+            }
+            if (scoreA != null && scoreA.compareTo(scoreB) != 0) {
+                return scoreB.compareTo(scoreA);
+            }
+            LocalDate dateA = a.getTargetDate();
+            LocalDate dateB = b.getTargetDate();
+            if (dateA == null && dateB == null) {
+                return 0;
+            }
+            if (dateA == null) {
+                return 1;
+            }
+            if (dateB == null) {
+                return -1;
+            }
+            return dateA.compareTo(dateB);
+        }
+    }
 
     private IctProvider find(Long id) {
         return providerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No existe el proveedor con id " + id));
     }
 
-    /** excludeId es el proveedor que se está editando (null al crear), para que no choque consigo mismo. */
     private void checkNameIsFree(String name, Long excludeId) {
         boolean taken = excludeId == null
                 ? providerRepository.existsByNameIgnoreCase(name)
@@ -227,7 +232,6 @@ public class ProviderService {
         return text == null || text.isBlank() ? null : text.trim();
     }
 
-    /** Para un solo proveedor (detalle, alta, edición e informe): calcula la regla con su propia consulta. */
     private ProviderResponse toResponse(IctProvider provider) {
         boolean hasCritical = providerRepository.findProviderIdsWithOpenCritical(VulnerabilityStatus.OPEN)
                 .contains(provider.getId());

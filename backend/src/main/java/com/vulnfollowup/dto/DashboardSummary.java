@@ -5,7 +5,6 @@ import com.vulnfollowup.domain.VulnerabilityStatus;
 
 import java.util.Map;
 
-/** Métricas del dashboard (schema DashboardSummary del contrato). */
 public class DashboardSummary {
 
     private long total;

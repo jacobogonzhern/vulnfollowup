@@ -17,18 +17,12 @@ public interface AssetRepository extends JpaRepository<Asset, Long> {
 
     boolean existsByNameIgnoreCase(String name);
 
-    /** Los activos de una importación, buscados por nombre (sin distinguir mayúsculas) en una sola consulta. */
     List<Asset> findByNameInIgnoreCase(Collection<String> names);
 
     boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
 
-    /** Los activos de varios proveedores en una sola consulta (para el listado de proveedores). */
     List<Asset> findByProviderIdInOrderByName(Collection<Long> providerIds);
 
-    /**
-     * Listado con filtros opcionales: un filtro con valor null no se aplica. Todos se combinan con AND.
-     * search ya llega en minúsculas y con los % puestos (por ejemplo "%api%").
-     */
     @Query("""
             select a from Asset a
             where (:type is null or a.type = :type)

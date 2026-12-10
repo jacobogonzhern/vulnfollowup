@@ -6,7 +6,6 @@ import com.vulnfollowup.domain.Environment;
 
 import java.time.LocalDateTime;
 
-/** Activo tal como lo devuelve la API (schema Asset del contrato A06). Nunca se devuelve la entidad JPA. */
 public class AssetResponse {
 
     private Long id;
@@ -16,7 +15,7 @@ public class AssetResponse {
     private Environment environment;
     private AssetStatus status;
     private boolean internetExposed;
-    private ProviderSummary provider;   // null si el activo no tiene proveedor
+    private ProviderSummary provider;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -73,7 +72,6 @@ public class AssetResponse {
         return updatedAt;
     }
 
-    /** Resumen del proveedor (schema ProviderSummary del contrato). */
     public static class ProviderSummary {
 
         private Long id;

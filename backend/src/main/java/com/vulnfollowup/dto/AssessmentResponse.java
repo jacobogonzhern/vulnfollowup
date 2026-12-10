@@ -6,7 +6,6 @@ import com.vulnfollowup.domain.Severity;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/** Valoración CVSS tal como la devuelve la API (schema Assessment del contrato). */
 public class AssessmentResponse {
 
     private Long id;

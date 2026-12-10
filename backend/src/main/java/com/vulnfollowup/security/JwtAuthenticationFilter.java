@@ -15,16 +15,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
-/**
- * Se ejecuta en cada petición. Lee la cabecera "Authorization: Bearer <token>" y, si el token
- * es válido, marca la petición como autenticada con el usuario y su rol.
- *
- * Si no hay token o no es válido NO rechaza la petición aquí: la deja pasar sin autenticar y
- * es SecurityConfig quien decide (401 si el endpoint pide estar autenticado).
- *
- * No lleva @Component a propósito: si fuera un bean, Spring Boot lo registraría también como
- * filtro normal y se ejecutaría dos veces. Se crea con new en SecurityConfig.
- */
+// Lee el token de cada petición
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final String BEARER_PREFIX = "Bearer ";
@@ -42,6 +33,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
 
+        // La cabecera es "Authorization: Bearer token"
         String header = request.getHeader("Authorization");
 
         if (header != null && header.startsWith(BEARER_PREFIX)) {
@@ -49,8 +41,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 String username = jwtService.extractUsername(token);
 
-                // Se carga el usuario de la base de datos en cada petición: así, si un
-                // administrador desactiva a alguien, deja de entrar al momento (no al caducar el token).
                 UserDetails user = userDetailsService.loadUserByUsername(username);
 
                 if (user.isEnabled()) {
@@ -60,8 +50,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }
             } catch (JwtException | IllegalArgumentException | UsernameNotFoundException e) {
-                // Token manipulado, caducado, vacío o de un usuario que ya no existe:
-                // se ignora y la petición sigue sin autenticar.
                 SecurityContextHolder.clearContext();
             }
         }

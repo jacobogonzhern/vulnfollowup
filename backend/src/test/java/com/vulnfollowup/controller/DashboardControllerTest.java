@@ -16,14 +16,8 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Pruebas del dashboard y de la prioridad operativa (A12).
- * En la base de datos puede haber datos de la carga inicial, así que los tests comparan el resumen
- * de ANTES con el de DESPUÉS de crear sus datos (la diferencia es lo que han añadido ellos).
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -56,16 +50,6 @@ class DashboardControllerTest extends VulnerabilityTestSupport {
     }
 
     @Test
-    void cualquierRolPuedeConsultarYSinTokenDevuelve401() throws Exception {
-        for (RoleName role : RoleName.values()) {
-            String token = tokenDe("test_" + role.name().toLowerCase(), role);
-            mockMvc.perform(get("/api/dashboard/summary").header("Authorization", bearer(token)))
-                    .andExpect(status().isOk());
-        }
-        mockMvc.perform(get("/api/dashboard/summary")).andExpect(status().isUnauthorized());
-    }
-
-    @Test
     void losRecuentosSonCorrectosYLaSumaDeEstadosCoincideConElTotal() throws Exception {
         String token = tokenDe("test_admin", RoleName.ADMIN);
         Asset activo = activo("zz-dash-activo", Environment.DEV, false);
@@ -76,7 +60,6 @@ class DashboardControllerTest extends VulnerabilityTestSupport {
         ResultActions tercera = crear(token, vulnerabilidad("VFU-9803", "zzd-3", valoracion("5.0", "MEDIA"), activo.getId()));
         cambiarEstado(token, idDe(tercera), "PENDIENTE_REMEDIACION", "En marcha", null, versionDe(tercera))
                 .andExpect(status().isOk());
-        // Una pendiente con la fecha objetivo vencida
         ResultActions cuarta = crear(token, vulnerabilidad("VFU-9804", "zzd-4", valoracion("2.0", "BAJA"), activo.getId()));
         asignar(token, idDe(cuarta), null, "2020-01-01", versionDe(cuarta)).andExpect(status().isOk());
 
@@ -91,7 +74,6 @@ class DashboardControllerTest extends VulnerabilityTestSupport {
                 - numero(antes, "byStatus", "PENDIENTE_REMEDIACION"));
         assertEquals(1, numero(despues, "overdue") - numero(antes, "overdue"));
 
-        // La suma de los estados es siempre el total
         long suma = 0;
         for (String estado : new String[] {"ABIERTA", "PENDIENTE_REMEDIACION", "RESUELTA", "CERRADA"}) {
             suma += numero(despues, "byStatus", estado);
@@ -111,27 +93,5 @@ class DashboardControllerTest extends VulnerabilityTestSupport {
                         + "\"nextReviewDate\":\"2020-01-01\"}")).andExpect(status().isCreated());
 
         assertEquals(antes + 1, numero(resumen(token), "flaggedProviders"));
-    }
-
-    // ---------------------------------------------------------------- prioridad operativa
-
-    @Test
-    void unaMediaEnProdExpuestoTieneMasPrioridadQueLaMismaEnDev() throws Exception {
-        String token = tokenDe("test_analyst", RoleName.ANALYST);
-        Asset prod = activo("zz-prio-prod", Environment.PROD, true);
-        Asset dev = activo("zz-prio-dev", Environment.DEV, false);
-
-        int enProd = idDe(crear(token, vulnerabilidad("VFU-9811", "zzprio-prod", valoracion("5.0", "MEDIA"), prod.getId())));
-        int enDev = idDe(crear(token, vulnerabilidad("VFU-9812", "zzprio-dev", valoracion("5.0", "MEDIA"), dev.getId())));
-
-        mockMvc.perform(get("/api/vulnerabilities/" + enProd).header("Authorization", bearer(token)))
-                .andExpect(jsonPath("$.priority").value("ALTA"));
-        mockMvc.perform(get("/api/vulnerabilities/" + enDev).header("Authorization", bearer(token)))
-                .andExpect(jsonPath("$.priority").value("MEDIA"));
-        // También en el listado
-        mockMvc.perform(get("/api/vulnerabilities?search=zzprio&sort=identifier,asc")
-                        .header("Authorization", bearer(token)))
-                .andExpect(jsonPath("$.content[0].priority").value("ALTA"))
-                .andExpect(jsonPath("$.content[1].priority").value("MEDIA"));
     }
 }

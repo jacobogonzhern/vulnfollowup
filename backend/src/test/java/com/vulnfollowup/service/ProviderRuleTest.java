@@ -9,7 +9,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Pruebas de la regla DORA (ProviderService.flagReasons). No necesitan base de datos. */
 class ProviderRuleTest {
 
     private static final LocalDate HOY = LocalDate.of(2026, 11, 30);
@@ -33,9 +32,7 @@ class ProviderRuleTest {
     @Test
     void sinNingunaCondicionNoQuedaMarcado() {
         assertTrue(ProviderService.flagReasons(Criticality.ALTA, false, FUTURO, HOY).isEmpty());
-        // Vulnerabilidades críticas abiertas pero criticidad MEDIA: la regla solo mira los proveedores ALTA
         assertTrue(ProviderService.flagReasons(Criticality.MEDIA, true, FUTURO, HOY).isEmpty());
-        // La revisión es exactamente hoy: todavía no ha pasado
         assertTrue(ProviderService.flagReasons(Criticality.BAJA, false, HOY, HOY).isEmpty());
     }
 

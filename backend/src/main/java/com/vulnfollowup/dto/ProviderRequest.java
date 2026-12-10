@@ -8,7 +8,6 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
-/** Datos que envía el cliente para crear o editar un proveedor (schema ProviderRequest del contrato). */
 public class ProviderRequest {
 
     @NotBlank(message = "El nombre es obligatorio")
@@ -28,7 +27,7 @@ public class ProviderRequest {
     private String contactName;
     @Email(message = "El email no es válido")
     @Size(max = 120, message = "El email admite como máximo 120 caracteres")
-    private String contactEmail;   // Opcional: si no se envía, el proveedor queda activo
+    private String contactEmail;
     private Boolean active;
 
     public ProviderRequest() {

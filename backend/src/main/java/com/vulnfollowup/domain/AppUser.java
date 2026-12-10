@@ -13,7 +13,6 @@ import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
-/** Tabla app_user (no se llama user porque es palabra reservada en PostgreSQL). */
 @Entity
 @Table(name = "app_user")
 public class AppUser {
@@ -34,7 +33,6 @@ public class AppUser {
     @Column(nullable = false, length = 120, unique = true)
     private String email;
 
-    // LAZY: el rol solo se carga de la base de datos cuando se usa
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "role_id", nullable = false)
     private Role role;
@@ -48,7 +46,6 @@ public class AppUser {
     public AppUser() {
     }
 
-    // Se ejecuta justo antes del INSERT: rellena la fecha si está vacía
     @PrePersist
     void onCreate() {
         if (createdAt == null) {

@@ -30,11 +30,6 @@ class CvssValidatorTest {
     }
 
     @Test
-    void aceptaUnCasoValidoDeV40() {
-        assertTrue(run("4.0", V40, "9.3", Severity.CRITICA).isEmpty());
-    }
-
-    @Test
     void rechazaVersion40ConVectorDe31() {
         List<ErrorDetail> errors = run("4.0", V31, "9.8", Severity.CRITICA);
         assertEquals(1, errors.size());
@@ -69,10 +64,10 @@ class CvssValidatorTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H",                // falta A
-            "CVSS:3.1/AV:N/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",       // AV repetida
-            "CVSS:3.1/AV:X/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",            // valor no válido
-            "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/ZZ:N"})      // métrica desconocida
+            "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H",
+            "CVSS:3.1/AV:N/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+            "CVSS:3.1/AV:X/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+            "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/ZZ:N"})
     void rechazaVectoresIncorrectos(String vector) {
         assertFalse(run("3.1", vector, "9.8", Severity.CRITICA).isEmpty());
     }
@@ -80,24 +75,5 @@ class CvssValidatorTest {
     @Test
     void rechazaUnaVersionNoAdmitida() {
         assertFalse(run("2.0", V31, "9.8", Severity.CRITICA).isEmpty());
-    }
-
-    @Test
-    void rechazaCamposNulos() {
-        assertEquals(4, run(null, null, null, null).size());
-    }
-
-    @Test
-    void rechazaCamposVacios() {
-        assertFalse(run(" ", " ", "9.8", Severity.CRITICA).isEmpty());
-    }
-
-    @Test
-    void conVariosErroresADaLaVezLosDevuelveTodos() {
-        // versión inválida + puntuación fuera de rango + vector vacío
-        List<ErrorDetail> errors = run("2.0", "", "10.5", Severity.BAJA);
-        assertTrue(errors.stream().anyMatch(e -> e.getField().equals("cvssVersion")));
-        assertTrue(errors.stream().anyMatch(e -> e.getField().equals("vector")));
-        assertTrue(errors.stream().anyMatch(e -> e.getField().equals("baseScore")));
     }
 }

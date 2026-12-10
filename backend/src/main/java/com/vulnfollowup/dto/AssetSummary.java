@@ -8,7 +8,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
-/** Resumen de un activo dentro de una vulnerabilidad (schema AssetSummary del contrato). */
 public class AssetSummary {
 
     private Long id;
@@ -37,7 +36,6 @@ public class AssetSummary {
         return new AssetSummary(asset.getId(), asset.getName(), asset.getEnvironment());
     }
 
-    /** Los resúmenes de una lista de activos, en el mismo orden. */
     public static List<AssetSummary> listOf(List<Asset> assets) {
         List<AssetSummary> result = new ArrayList<>();
         for (Asset asset : assets) {
@@ -46,7 +44,6 @@ public class AssetSummary {
         return result;
     }
 
-    /** Los resúmenes de un conjunto de activos, ordenados por id. */
     public static List<AssetSummary> sortedById(Set<Asset> assets) {
         List<Asset> sorted = new ArrayList<>(assets);
         sorted.sort(Comparator.comparing(Asset::getId));
