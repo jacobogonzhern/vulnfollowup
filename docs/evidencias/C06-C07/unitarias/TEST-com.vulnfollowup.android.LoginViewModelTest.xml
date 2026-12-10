@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.vulnfollowup.android.LoginViewModelTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-17T15:11:19.371Z" hostname="DESKTOP-MNP4BIK" time="0.096">
+  <properties/>
+  <testcase name="retrofitUsesContractRouteAndJsonFields" classname="com.vulnfollowup.android.LoginViewModelTest" time="0.073"/>
+  <testcase name="successClearsPasswordAndLogoutClearsSession" classname="com.vulnfollowup.android.LoginViewModelTest" time="0.015"/>
+  <testcase name="errorsAllowRetryWithoutKeepingPassword" classname="com.vulnfollowup.android.LoginViewModelTest" time="0.001"/>
+  <testcase name="emptyFieldsDoNotSendRequests" classname="com.vulnfollowup.android.LoginViewModelTest" time="0.001"/>
+  <testcase name="cancelledResponseCannotRestoreSession" classname="com.vulnfollowup.android.LoginViewModelTest" time="0.002"/>
+  <testcase name="longUsernameDoesNotSendRequest" classname="com.vulnfollowup.android.LoginViewModelTest" time="0.002"/>
+  <testcase name="loadingBlocksDuplicateAndPreservesPasswordExactly" classname="com.vulnfollowup.android.LoginViewModelTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,35 @@
+### ANTES (A11) - API sin paginacion efectiva (maximo permitido: size=100) y sin gzip
+PS> .\medir.ps1 -BaseUrl http://localhost:8081 -Size 100 -Pages 5 -LogFile ..\..\backend\medicion.log
+
+Fecha:      2026-11-23 18:14
+Peticion:   GET http://localhost:8081/api/vulnerabilities?page=<0..4>&size=100   (gzip: False)
+Tamano:     140.9 140.9 140.9 140.9 140.9 KB   -> media 140.9 KB
+Tiempo:     112 115 102 98 142 ms   -> media 113.6 ms
+Consultas SQL por medicion (5 peticion/es): 30
+
+### Una sola pagina de 100
+PS> .\medir.ps1 -BaseUrl http://localhost:8081 -Size 100 -LogFile ..\..\backend\medicion.log
+
+Fecha:      2026-11-23 18:15
+Peticion:   GET http://localhost:8081/api/vulnerabilities?page=<0..0>&size=100   (gzip: False)
+Tamano:     28.4 28.4 28.4 28.4 28.4 KB   -> media 28.4 KB
+Tiempo:     17 21 17 43 17 ms   -> media 23.1 ms
+Consultas SQL por medicion (1 peticion/es): 6
+
+### Comprobacion: gzip desactivado (con --compressed el tamano es el mismo)
+PS> .\medir.ps1 -BaseUrl http://localhost:8081 -Size 100 -Pages 5 -Gzip -LogFile ..\..\backend\medicion.log
+
+Fecha:      2026-11-23 18:15
+Peticion:   GET http://localhost:8081/api/vulnerabilities?page=<0..4>&size=100   (gzip: True)
+Tamano:     140.9 140.9 140.9 140.9 140.9 KB   -> media 140.9 KB
+Tiempo:     129 118 112 149 94 ms   -> media 120.3 ms
+Consultas SQL por medicion (5 peticion/es): 30
+
+### Referencia: pagina por defecto del cliente (25 registros)
+PS> .\medir.ps1 -BaseUrl http://localhost:8081 -Size 25 -LogFile ..\..\backend\medicion.log
+
+Fecha:      2026-11-23 18:15
+Peticion:   GET http://localhost:8081/api/vulnerabilities?page=<0..0>&size=25   (gzip: False)
+Tamano:     7.2 7.2 7.2 7.2 7.2 KB   -> media 7.2 KB
+Tiempo:     13 29 15 13 12 ms   -> media 16.3 ms
+Consultas SQL por medicion (1 peticion/es): 5
