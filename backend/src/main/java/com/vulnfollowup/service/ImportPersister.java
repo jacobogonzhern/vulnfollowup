@@ -17,15 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Segunda fase de la importación (A10): guarda los registros YA validados en UNA sola transacción.
- * Si cualquier INSERT falla, se deshacen todos y no queda nada a medias.
- *
- * Es una clase aparte de ImportService a propósito: @Transactional solo funciona cuando se llama a otro bean
- * (a través del proxy de Spring). Si estuviera en ImportService y se llamara con this.persist(...), la
- * anotación se ignoraría. Además, así el import_job y la auditoría quedan FUERA de esta transacción y el
- * rollback no los borra.
- */
+// Guarda los registros en una sola transacción: o todos o ninguno
 @Service
 public class ImportPersister {
 
@@ -38,27 +30,26 @@ public class ImportPersister {
         this.assessmentRepository = assessmentRepository;
     }
 
-    /** Devuelve cuántas vulnerabilidades se han guardado. */
     @Transactional
     public int persist(List<ImportRecordDto> records, Map<String, Asset> assetsByKey, AppUser user) {
         for (ImportRecordDto record : records) {
             Vulnerability vulnerability = new Vulnerability();
-            vulnerability.setIdentifier(record.identifier().trim());
-            vulnerability.setTitle(record.title().trim());
-            vulnerability.setDescription(record.description());
-            if (record.publishedDate() != null && !record.publishedDate().isBlank()) {
-                vulnerability.setPublishedDate(LocalDate.parse(record.publishedDate().trim()));
+            vulnerability.setIdentifier(record.getIdentifier().trim());
+            vulnerability.setTitle(record.getTitle().trim());
+            vulnerability.setDescription(record.getDescription());
+            if (record.getPublishedDate() != null && !record.getPublishedDate().isBlank()) {
+                vulnerability.setPublishedDate(LocalDate.parse(record.getPublishedDate().trim()));
             }
-            vulnerability.setStatus(ImportValidator.parseStatus(record.status())); // el estado del fichero, no ABIERTA
+            vulnerability.setStatus(ImportValidator.parseStatus(record.getStatus()));
             vulnerability.setCreatedBy(user);
 
             Set<Asset> assets = new HashSet<>();
-            for (String name : record.assetNames()) {
+            for (String name : record.getAssetNames()) {
                 assets.add(assetsByKey.get(ImportValidator.assetKey(name)));
             }
             vulnerability.setAssets(assets);
-            if (record.references() != null) {
-                for (String url : record.references()) {
+            if (record.getReferences() != null) {
+                for (String url : record.getReferences()) {
                     if (url != null && !url.isBlank()) {
                         vulnerability.addReference(new VulnerabilityReference(url.trim()));
                     }
@@ -68,11 +59,11 @@ public class ImportPersister {
 
             CvssAssessment assessment = new CvssAssessment();
             assessment.setVulnerability(vulnerability);
-            assessment.setCvssVersion(record.cvssVersion().trim());
-            assessment.setVector(record.vector().trim());
-            assessment.setBaseScore(record.baseScore());
-            assessment.setSeverity(ImportValidator.parseSeverity(record.severity()));
-            assessment.setCurrent(true); // es la primera valoración: no hay ninguna vigente que sustituir
+            assessment.setCvssVersion(record.getCvssVersion().trim());
+            assessment.setVector(record.getVector().trim());
+            assessment.setBaseScore(record.getBaseScore());
+            assessment.setSeverity(ImportValidator.parseSeverity(record.getSeverity()));
+            assessment.setCurrent(true);
             assessment.setAssessedBy(user);
             assessmentRepository.saveAndFlush(assessment);
         }

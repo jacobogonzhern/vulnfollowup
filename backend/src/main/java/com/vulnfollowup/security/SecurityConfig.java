@@ -15,14 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-/**
- * Configuración de Spring Security (A05).
- *
- * - Públicos: el login, Swagger, /openapi.yaml y /actuator/health.
- * - Todo lo demás necesita un token JWT válido.
- * - Los permisos por rol se ponen en los controladores con @PreAuthorize
- *   (activado con @EnableMethodSecurity).
- */
+// Configuración de seguridad
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
@@ -33,10 +26,8 @@ public class SecurityConfig {
                                             UserDetailsService userDetailsService,
                                             RestSecurityHandlers handlers) throws Exception {
         http
-                // CSRF protege las sesiones con cookie. Aquí no hay cookies (el cliente manda el
-                // token en una cabecera), así que no hace falta.
+                // No usamos cookies, así que quitamos CSRF
                 .csrf(csrf -> csrf.disable())
-                // Sin sesión en el servidor: cada petición trae su token.
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
@@ -45,24 +36,20 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
-                // 401 y 403 con el formato ErrorResponse del contrato
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint(handlers)
                         .accessDeniedHandler(handlers))
-                // Nuestro filtro lee el token antes del filtro de usuario y contraseña de Spring
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService, userDetailsService),
                         UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 
-    /** BCrypt: hash lento y con "sal" aleatoria. La contraseña nunca se guarda en claro. */
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    /** Comprueba usuario y contraseña (busca el usuario y compara el hash BCrypt). */
     @Bean
     AuthenticationManager authenticationManager(UserDetailsService userDetailsService,
                                                 PasswordEncoder passwordEncoder) {

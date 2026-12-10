@@ -15,7 +15,6 @@ import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
-/** Tabla remediation_comment: comentarios de seguimiento, con cambio de estado opcional. */
 @Entity
 @Table(name = "remediation_comment")
 public class RemediationComment {
@@ -38,7 +37,6 @@ public class RemediationComment {
     @Column(length = 500)
     private String evidence;
 
-    // Si el comentario no cambia el estado, statusFrom y statusTo son los dos null
     @Enumerated(EnumType.STRING)
     @Column(name = "status_from", length = 25)
     private VulnerabilityStatus statusFrom;

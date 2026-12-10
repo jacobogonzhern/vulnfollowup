@@ -16,7 +16,6 @@ import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
-/** Tabla asset: un activo (servidor, API, base de datos...). */
 @Entity
 @Table(name = "asset")
 public class Asset {
@@ -46,7 +45,6 @@ public class Asset {
     @Column(name = "internet_exposed", nullable = false)
     private boolean internetExposed = false;
 
-    // El proveedor es opcional (provider_id puede ser NULL)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_id")
     private IctProvider provider;

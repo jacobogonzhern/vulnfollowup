@@ -21,11 +21,6 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.io.IOException;
 import java.net.URI;
 
-/**
- * Importación de vulnerabilidades desde un fichero JSON (A10). Solo ADMIN.
- * Asíncrona (A13): responde 202 con el job PENDIENTE y un hilo del ExecutorService lo procesa; el cliente consulta
- * GET /api/imports/{id} (Location) hasta que el estado sea COMPLETADA o FALLIDA.
- */
 @RestController
 @RequestMapping("/api/imports")
 @PreAuthorize("hasRole('ADMIN')")
@@ -49,7 +44,7 @@ public class ImportController {
         ImportJobResponse job = importService.startAsync(file.getOriginalFilename(), file.getBytes(),
                 authentication.getName());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").buildAndExpand(job.id()).toUri();
+                .path("/{id}").buildAndExpand(job.getId()).toUri();
         return ResponseEntity.accepted().location(location).body(job);
     }
 
@@ -58,7 +53,6 @@ public class ImportController {
         return importService.get(id);
     }
 
-    /** Contadores de todas las importaciones desde que arrancó el servidor (recurso compartido, A14). */
     @GetMapping("/stats")
     public ImportMetrics.Snapshot stats() {
         return importMetrics.snapshot();

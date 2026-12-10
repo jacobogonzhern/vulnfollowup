@@ -11,7 +11,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-/** Lógica del login y de "quién soy". */
 @Service
 public class AuthService {
 
@@ -27,22 +26,16 @@ public class AuthService {
         this.jwtService = jwtService;
     }
 
-    /**
-     * Comprueba usuario y contraseña con BCrypt y devuelve un JWT.
-     * Si son incorrectos (o el usuario está desactivado) authenticate() lanza una
-     * AuthenticationException, que ApiExceptionHandler convierte en un 401.
-     */
     public LoginResponse login(LoginRequest request) {
         authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.username(), request.password()));
+                new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
 
-        AppUser user = findUser(request.username());
+        AppUser user = findUser(request.getUsername());
         String token = jwtService.generateToken(user.getUsername(), user.getRole().getName());
 
         return new LoginResponse(token, "Bearer", jwtService.getExpiresInSeconds(), UserResponse.from(user));
     }
 
-    /** Datos del usuario que hizo la petición (se identifica por el username del token). */
     public UserResponse currentUser(String username) {
         return UserResponse.from(findUser(username));
     }

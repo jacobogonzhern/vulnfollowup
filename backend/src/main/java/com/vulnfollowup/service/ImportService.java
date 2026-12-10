@@ -18,11 +18,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -31,19 +31,10 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.RejectedExecutionException;
 
-/**
- * Importación de vulnerabilidades desde un fichero JSON (A10, CU1).
- *
- * Esta clase NO es transaccional. Orquesta tres cosas, cada una con su propia transacción:
- *   1. guardar el import_job (queda guardado pase lo que pase),
- *   2. validar todo (sin escribir) y, si no hay errores, guardar todo en ImportPersister (@Transactional),
- *   3. actualizar el job con el resultado y escribir la auditoría.
- * Así, si el paso 2 hace rollback, el job sigue ahí con el estado FALLIDA y sus errores.
- */
+// Importa vulnerabilidades desde un fichero JSON
 @Service
 public class ImportService {
 
-    /** Máximo de errores que se guardan y se devuelven; el resto se resume en una línea. */
     static final int MAX_ERRORS = 200;
 
     private static final Logger log = LoggerFactory.getLogger(ImportService.class);
@@ -76,31 +67,27 @@ public class ImportService {
         this.metrics = metrics;
     }
 
-    /**
-     * Importación EN SEGUNDO PLANO (A13): guarda el job como PENDIENTE, lo encola en el ExecutorService y
-     * devuelve al momento. El cliente consulta GET /api/imports/{id} hasta que el estado sea COMPLETADA o FALLIDA.
-     */
+    // Importa en segundo plano
     public ImportJobResponse startAsync(String fileName, byte[] content, String username) {
         AppUser user = findUser(username);
         ImportJob job = createJob(fileName, user, ImportStatus.PENDIENTE);
         Long jobId = job.getId();
         try {
             executor.execute(() -> runInBackground(jobId, content, user));
-        } catch (RejectedExecutionException e) { // el pool ya está parado (la aplicación se está cerrando)
+        } catch (RejectedExecutionException e) {
             return finish(job, user, ImportStatus.FALLIDA, 0, 0,
                     List.of("El servidor se está cerrando y no puede aceptar la importación"));
         }
         return ImportJobResponse.from(job, UserSummary.from(user));
     }
 
-    /** Importación SÍNCRONA: devuelve el job ya terminado. La usa la carga inicial, que tiene que esperar el resultado. */
+    // Importa y espera a que termine
     public ImportJobResponse start(String fileName, byte[] content, String username) {
         AppUser user = findUser(username);
         ImportJob job = createJob(fileName, user, ImportStatus.EN_CURSO);
         return process(job, user, content);
     }
 
-    /** Lo que ejecuta un hilo del pool. Cualquier fallo inesperado deja el job FALLIDA en vez de EN_CURSO para siempre. */
     private void runInBackground(Long jobId, byte[] content, AppUser user) {
         ImportJob job = jobRepository.findById(jobId).orElse(null);
         if (job == null) {
@@ -127,11 +114,10 @@ public class ImportService {
         job.setStatus(status);
         job.setStartedBy(user);
         metrics.jobQueued();
-        return jobRepository.save(job); // transacción propia: queda guardado aunque la importación falle
+        return jobRepository.save(job);
     }
 
     private ImportJobResponse process(ImportJob job, AppUser user, byte[] content) {
-        // 1. Leer el fichero
         List<ImportRecordDto> records;
         try {
             records = parse(content);
@@ -143,7 +129,7 @@ public class ImportService {
             return finish(job, user, ImportStatus.FALLIDA, 0, 0, List.of("El fichero no contiene ningún registro"));
         }
 
-        // 2. Validar TODO antes de guardar nada
+        // Primero se valida todo y luego se guarda
         Map<String, Asset> assetsByKey = findAssets(records);
         Set<String> existing = existingIdentifiers(records);
         List<String> errors = validator.validate(records, assetsByKey, existing);
@@ -151,7 +137,6 @@ public class ImportService {
             return finish(job, user, ImportStatus.FALLIDA, records.size(), 0, errors);
         }
 
-        // 3. Guardar todo en una sola transacción (ImportPersister). Si algo falla ahí, no queda nada.
         try {
             int imported = persister.persist(records, assetsByKey, user);
             return finish(job, user, ImportStatus.COMPLETADA, records.size(), imported, List.of());
@@ -162,27 +147,28 @@ public class ImportService {
         }
     }
 
-    @Transactional(readOnly = true) // el usuario del job es LAZY: hace falta la sesión abierta para leerlo
+    @Transactional(readOnly = true)
     public ImportJobResponse get(Long id) {
         ImportJob job = jobRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No existe la importación con id " + id));
         return ImportJobResponse.from(job, UserSummary.from(job.getStartedBy()));
     }
-
-    // ---------------------------------------------------------------- ayudas
-
     private List<ImportRecordDto> parse(byte[] content) {
         if (content == null || content.length == 0) {
             throw new IllegalArgumentException("el fichero está vacío");
         }
-        return jsonMapper.readValue(content, new TypeReference<List<ImportRecordDto>>() { });
+        return Arrays.asList(jsonMapper.readValue(content, ImportRecordDto[].class));
     }
 
     private Map<String, Asset> findAssets(List<ImportRecordDto> records) {
         Set<String> names = new LinkedHashSet<>();
         for (ImportRecordDto record : records) {
-            if (record != null && record.assetNames() != null) {
-                record.assetNames().stream().filter(n -> n != null && !n.isBlank()).map(String::trim).forEach(names::add);
+            if (record != null && record.getAssetNames() != null) {
+                for (String name : record.getAssetNames()) {
+                    if (name != null && !name.isBlank()) {
+                        names.add(name.trim());
+                    }
+                }
             }
         }
         Map<String, Asset> byKey = new HashMap<>();
@@ -197,34 +183,28 @@ public class ImportService {
     private Set<String> existingIdentifiers(List<ImportRecordDto> records) {
         Set<String> ids = new LinkedHashSet<>();
         for (ImportRecordDto record : records) {
-            if (record != null && record.identifier() != null && !record.identifier().isBlank()) {
-                ids.add(record.identifier().trim());
+            if (record != null && record.getIdentifier() != null && !record.getIdentifier().isBlank()) {
+                ids.add(record.getIdentifier().trim());
             }
         }
         return ids.isEmpty() ? Set.of() : vulnerabilityRepository.findExistingIdentifiers(ids);
     }
 
-    /** Cierra el job con el resultado y escribe la auditoría. Ninguna de las dos cosas está en la transacción de importación. */
     private ImportJobResponse finish(ImportJob job, AppUser user, ImportStatus status, int total, int imported,
                                      List<String> errors) {
-        List<String> shown = new ArrayList<>(errors);
-        if (shown.size() > MAX_ERRORS) {
-            int extra = shown.size() - MAX_ERRORS;
-            shown = new ArrayList<>(shown.subList(0, MAX_ERRORS));
-            shown.add("… y " + extra + " errores más");
-        }
         job.setStatus(status);
         job.setTotalRecords(total);
         job.setImportedRecords(imported);
-        job.setErrors(shown.isEmpty() ? null : String.join("\n", shown));
+        job.setErrors(joinErrors(errors));
+        boolean alreadyCounted = job.getFinishedAt() != null;
         job.setFinishedAt(LocalDateTime.now());
-        // Las métricas se actualizan ANTES de publicar el estado final: quien vea COMPLETADA ya las ve al día
-        if (status == ImportStatus.COMPLETADA) {
+        if (alreadyCounted) {
+            log.warn("El job {} se cierra por segunda vez; las métricas no se cuentan otra vez", job.getId());
+        } else if (status == ImportStatus.COMPLETADA) {
             metrics.jobCompleted(imported);
         } else {
             metrics.jobFailed();
         }
-        // La auditoría va ANTES de publicar el estado final: quien vea COMPLETADA/FALLIDA ya la encuentra escrita
         auditService.log(user, "IMPORT", "IMPORT_JOB", job.getId(),
                 job.getFileName() + ": " + status + ", " + imported + " de " + total + " registros importados"
                         + (errors.isEmpty() ? "" : ", " + errors.size() + " errores"));
@@ -232,20 +212,35 @@ public class ImportService {
         return ImportJobResponse.from(job, UserSummary.from(user));
     }
 
+    private String joinErrors(List<String> errors) {
+        if (errors.isEmpty()) {
+            return null;
+        }
+        if (errors.size() <= MAX_ERRORS) {
+            return String.join("\n", errors);
+        }
+        int extra = errors.size() - MAX_ERRORS;
+        return String.join("\n", errors.subList(0, MAX_ERRORS)) + "\n… y " + extra + " errores más";
+    }
+
     private String cleanFileName(String fileName) {
         String name = fileName == null || fileName.isBlank() ? "sin-nombre.json" : fileName.trim();
-        name = name.substring(Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\')) + 1); // sin ruta
+        name = name.substring(Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\')) + 1);
         return name.length() > 200 ? name.substring(0, 200) : name;
     }
 
-    /** Primera línea del mensaje, acortada: los mensajes de Jackson y de la base de datos pueden ser enormes. */
-    private String shortMessage(Throwable e) {
-        Throwable root = e;
-        while (root.getCause() != null && root.getCause() != root) {
-            root = root.getCause();
+    private String shortMessage(Throwable error) {
+        while (error.getCause() != null && error.getCause() != error) {
+            error = error.getCause();
         }
-        String message = root.getMessage() == null ? root.getClass().getSimpleName() : root.getMessage();
-        message = message.lines().findFirst().orElse(message);
-        return message.length() > 300 ? message.substring(0, 300) + "…" : message;
+        String message = error.getMessage();
+        if (message == null) {
+            return error.getClass().getSimpleName();
+        }
+        message = message.split("\n")[0].trim();
+        if (message.length() > 300) {
+            return message.substring(0, 300) + "…";
+        }
+        return message;
     }
 }

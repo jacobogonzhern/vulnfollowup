@@ -10,20 +10,33 @@ import java.util.*;
 @Component
 public class CvssValidator {
 
-    // métrica -> valores permitidos (cada letra es un valor)
-    private static final Map<String, Map<String, String>> METRICS = Map.of(
-            "3.1", metrics("AV", "NALP", "AC", "LH", "PR", "NLH", "UI", "NR", "S", "UC",
-                    "C", "HLN", "I", "HLN", "A", "HLN"),
-            "4.0", metrics("AV", "NALP", "AC", "LH", "AT", "NP", "PR", "NLH", "UI", "NPA",
-                    "VC", "HLN", "VI", "HLN", "VA", "HLN", "SC", "HLN", "SI", "HLN", "SA", "HLN"));
+    private static final Map<String, String> METRICS_31 = new LinkedHashMap<>();
+    private static final Map<String, String> METRICS_40 = new LinkedHashMap<>();
 
-    private static Map<String, String> metrics(String... pairs) {
-        Map<String, String> m = new LinkedHashMap<>();
-        for (int i = 0; i < pairs.length; i += 2) m.put(pairs[i], pairs[i + 1]);
-        return m;
+    static {
+        METRICS_31.put("AV", "NALP");
+        METRICS_31.put("AC", "LH");
+        METRICS_31.put("PR", "NLH");
+        METRICS_31.put("UI", "NR");
+        METRICS_31.put("S", "UC");
+        METRICS_31.put("C", "HLN");
+        METRICS_31.put("I", "HLN");
+        METRICS_31.put("A", "HLN");
+
+        METRICS_40.put("AV", "NALP");
+        METRICS_40.put("AC", "LH");
+        METRICS_40.put("AT", "NP");
+        METRICS_40.put("PR", "NLH");
+        METRICS_40.put("UI", "NPA");
+        METRICS_40.put("VC", "HLN");
+        METRICS_40.put("VI", "HLN");
+        METRICS_40.put("VA", "HLN");
+        METRICS_40.put("SC", "HLN");
+        METRICS_40.put("SI", "HLN");
+        METRICS_40.put("SA", "HLN");
     }
 
-    /** Devuelve TODOS los errores encontrados; lista vacía = valoración coherente. */
+    // Devuelve la lista de errores de la valoración
     public List<ErrorDetail> validate(String cvssVersion, String vector,
                                       BigDecimal baseScore, Severity severity) {
         List<ErrorDetail> errors = new ArrayList<>();
@@ -39,7 +52,7 @@ public class CvssValidator {
             errors.add(new ErrorDetail("cvssVersion", "La versión CVSS es obligatoria"));
             return null;
         }
-        if (!METRICS.containsKey(v.trim())) {
+        if (!v.trim().equals("3.1") && !v.trim().equals("4.0")) {
             errors.add(new ErrorDetail("cvssVersion",
                     "Versión CVSS no admitida: " + v + ". Solo se admiten 3.1 y 4.0"));
             return null;
@@ -52,14 +65,16 @@ public class CvssValidator {
             errors.add(new ErrorDetail("vector", "El vector CVSS es obligatorio"));
             return;
         }
-        if (version == null) return; // sin versión válida no se sabe qué métricas toca exigir
+        if (version == null) {
+            return;
+        }
         String[] parts = vector.trim().split("/", -1);
         if (!parts[0].equals("CVSS:" + version)) {
             errors.add(new ErrorDetail("vector",
                     "El vector debe empezar por CVSS:" + version + "/ porque la versión es " + version));
             return;
         }
-        Map<String, String> allowed = METRICS.get(version);
+        Map<String, String> allowed = version.equals("3.1") ? METRICS_31 : METRICS_40;
         Set<String> seen = new HashSet<>();
         for (int i = 1; i < parts.length; i++) {
             String[] kv = parts[i].split(":", -1);
@@ -67,7 +82,8 @@ public class CvssValidator {
                 errors.add(new ErrorDetail("vector", "Métrica mal formada: '" + parts[i] + "'"));
                 continue;
             }
-            String key = kv[0], value = kv[1];
+            String key = kv[0];
+            String value = kv[1];
             if (!allowed.containsKey(key)) {
                 errors.add(new ErrorDetail("vector", "La métrica " + key + " no existe en CVSS " + version));
             } else if (!seen.add(key)) {
@@ -107,7 +123,9 @@ public class CvssValidator {
             errors.add(new ErrorDetail("severity", "La severidad es obligatoria"));
             return;
         }
-        if (score == null) return;
+        if (score == null) {
+            return;
+        }
         Severity expected = expected(score);
         if (expected != severity) {
             errors.add(new ErrorDetail("severity",
@@ -115,12 +133,19 @@ public class CvssValidator {
         }
     }
 
-    /** Tabla 2 del enunciado. Debe coincidir con el CHECK ck_cvss_severity_score de V1__schema.sql. */
     static Severity expected(BigDecimal s) {
-        if (s.compareTo(new BigDecimal("0.0")) == 0) return Severity.NINGUNA;
-        if (s.compareTo(new BigDecimal("3.9")) <= 0) return Severity.BAJA;
-        if (s.compareTo(new BigDecimal("6.9")) <= 0) return Severity.MEDIA;
-        if (s.compareTo(new BigDecimal("8.9")) <= 0) return Severity.ALTA;
+        if (s.compareTo(BigDecimal.ZERO) == 0) {
+            return Severity.NINGUNA;
+        }
+        if (s.compareTo(new BigDecimal("3.9")) <= 0) {
+            return Severity.BAJA;
+        }
+        if (s.compareTo(new BigDecimal("6.9")) <= 0) {
+            return Severity.MEDIA;
+        }
+        if (s.compareTo(new BigDecimal("8.9")) <= 0) {
+            return Severity.ALTA;
+        }
         return Severity.CRITICA;
     }
 }

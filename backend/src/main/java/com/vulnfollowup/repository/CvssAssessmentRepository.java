@@ -9,14 +9,10 @@ import java.util.Optional;
 
 public interface CvssAssessmentRepository extends JpaRepository<CvssAssessment, Long> {
 
-    // La valoración vigente de una vulnerabilidad (is_current = true).
-    // Solo puede haber una gracias al índice único ux_cvss_current.
     Optional<CvssAssessment> findByVulnerabilityIdAndCurrentTrue(Long vulnerabilityId);
 
-    // Historial de valoraciones, de la más reciente a la más antigua
     List<CvssAssessment> findByVulnerabilityIdOrderByAssessedAtDescIdDesc(Long vulnerabilityId);
 
-    // Las valoraciones vigentes de varias vulnerabilidades en una sola consulta (para el listado)
     List<CvssAssessment> findByVulnerabilityIdInAndCurrentTrue(Collection<Long> vulnerabilityIds);
 
 }

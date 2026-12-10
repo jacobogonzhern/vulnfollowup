@@ -22,10 +22,6 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import java.util.List;
 
-/**
- * Endpoints de proveedores TIC, tal como están en el contrato de la A06.
- * Lectura: ADMIN, ANALYST y VIEWER. Alta y edición: solo ADMIN.
- */
 @RestController
 @RequestMapping("/api/providers")
 @Tag(name = "ICT Providers", description = "ICT providers register required by DORA")
@@ -53,7 +49,7 @@ public class ProviderController {
     public ResponseEntity<ProviderResponse> create(@Valid @RequestBody ProviderRequest request) {
         ProviderResponse created = providerService.create(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").buildAndExpand(created.id()).toUri();
+                .path("/{id}").buildAndExpand(created.getId()).toUri();
         return ResponseEntity.created(location).body(created);
     }
 

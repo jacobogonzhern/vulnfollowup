@@ -4,22 +4,13 @@ import org.springframework.stereotype.Component;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Contadores de las importaciones (A14). Es el recurso COMPARTIDO entre los hilos del ExecutorService de la
- * importación (A13): varios ficheros se procesan a la vez y todos actualizan los mismos números.
- *
- * Con un {@code int} normal, {@code contador++} son tres pasos (leer, sumar, escribir) y dos hilos pueden
- * pisarse y perder una suma. {@link AtomicInteger} hace cada operación de forma atómica (instrucción CAS de la
- * CPU) sin bloquear hilos. El test ImportMetricsConcurrencyTest comprueba que no se pierde ninguna.
- */
+// Contadores de importaciones. AtomicInteger porque los usan varios hilos
 @Component
 public class ImportMetrics {
 
-    /** Importaciones en cola o procesándose ahora mismo. */
     private final AtomicInteger inProgress = new AtomicInteger();
     private final AtomicInteger completed = new AtomicInteger();
     private final AtomicInteger failed = new AtomicInteger();
-    /** Vulnerabilidades guardadas en total por todas las importaciones completadas. */
     private final AtomicInteger importedRecords = new AtomicInteger();
 
     public void jobQueued() {
@@ -41,6 +32,34 @@ public class ImportMetrics {
         return new Snapshot(inProgress.get(), completed.get(), failed.get(), importedRecords.get());
     }
 
-    /** Copia de los contadores en un momento dado (lo que devuelve GET /api/imports/stats). */
-    public record Snapshot(int inProgress, int completed, int failed, int importedRecords) { }
+    public static class Snapshot {
+
+        private final int inProgress;
+        private final int completed;
+        private final int failed;
+        private final int importedRecords;
+
+        public Snapshot(int inProgress, int completed, int failed, int importedRecords) {
+            this.inProgress = inProgress;
+            this.completed = completed;
+            this.failed = failed;
+            this.importedRecords = importedRecords;
+        }
+
+        public int getInProgress() {
+            return inProgress;
+        }
+
+        public int getCompleted() {
+            return completed;
+        }
+
+        public int getFailed() {
+            return failed;
+        }
+
+        public int getImportedRecords() {
+            return importedRecords;
+        }
+    }
 }

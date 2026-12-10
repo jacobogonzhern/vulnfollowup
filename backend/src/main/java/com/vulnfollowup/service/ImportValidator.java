@@ -18,11 +18,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Primera fase de la importación (A10): valida TODOS los registros sin tocar la base de datos.
- * Recoge todos los errores, cada uno con su número de registro (empieza en 1): «Registro 7: …».
- * No guarda nada, así que se puede probar sin base de datos.
- */
+// Comprueba los registros del fichero antes de guardarlos
 @Component
 public class ImportValidator {
 
@@ -32,19 +28,14 @@ public class ImportValidator {
         this.cvssValidator = cvssValidator;
     }
 
-    /** Clave para buscar activos por nombre sin distinguir mayúsculas ni espacios de los extremos. */
     public static String assetKey(String name) {
         return name.trim().toLowerCase(Locale.ROOT);
     }
 
-    /**
-     * @param assetsByKey         activos que existen, por assetKey(nombre)
-     * @param existingIdentifiers identificadores que ya están en la base de datos
-     */
     public List<String> validate(List<ImportRecordDto> records, Map<String, Asset> assetsByKey,
                                  Set<String> existingIdentifiers) {
         List<String> errors = new ArrayList<>();
-        Map<String, Integer> firstSeen = new HashMap<>(); // identificador -> número del primer registro
+        Map<String, Integer> firstSeen = new HashMap<>();
         for (int i = 0; i < records.size(); i++) {
             int number = i + 1;
             ImportRecordDto record = records.get(i);
@@ -52,13 +43,14 @@ public class ImportValidator {
                 errors.add(prefix(number) + "el registro está vacío");
                 continue;
             }
-            checkText(number, "identifier", record.identifier(), 30, errors);
-            checkText(number, "title", record.title(), 200, errors);
-            checkIdentifier(number, record.identifier(), firstSeen, existingIdentifiers, errors);
-            checkDate(number, record.publishedDate(), errors);
-            checkAssets(number, record.assetNames(), assetsByKey, errors);
+            checkText(number, "identifier", record.getIdentifier(), 30, errors);
+            checkText(number, "title", record.getTitle(), 200, errors);
+            checkIdentifier(number, record.getIdentifier(), firstSeen, existingIdentifiers, errors);
+            checkDate(number, record.getPublishedDate(), errors);
+            checkAssets(number, record.getAssetNames(), assetsByKey, errors);
             checkCvss(number, record, errors);
-            checkStatus(number, record.status(), errors);
+            checkStatus(number, record.getStatus(), errors);
+            checkReferences(number, record.getReferences(), errors);
         }
         return errors;
     }
@@ -74,7 +66,7 @@ public class ImportValidator {
     private void checkIdentifier(int number, String identifier, Map<String, Integer> firstSeen,
                                  Set<String> existing, List<String> errors) {
         if (identifier == null || identifier.isBlank()) {
-            return; // ya informado por checkText
+            return;
         }
         String id = identifier.trim();
         Integer previous = firstSeen.putIfAbsent(id, number);
@@ -88,7 +80,7 @@ public class ImportValidator {
 
     private void checkDate(int number, String date, List<String> errors) {
         if (date == null || date.isBlank()) {
-            return; // opcional
+            return;
         }
         try {
             LocalDate.parse(date.trim());
@@ -116,21 +108,27 @@ public class ImportValidator {
         }
     }
 
-    /** El CvssValidator de la A08 hace el trabajo; aquí solo se le pone el número de registro a sus mensajes. */
     private void checkCvss(int number, ImportRecordDto record, List<String> errors) {
-        Severity severity = parseSeverity(record.severity());
-        boolean severityGiven = record.severity() != null && !record.severity().isBlank();
+        Severity severity = parseSeverity(record.getSeverity());
+        boolean severityGiven = record.getSeverity() != null && !record.getSeverity().isBlank();
         if (severityGiven && severity == null) {
-            errors.add(prefix(number) + "severity: valor no válido '" + record.severity() + "'. Valores permitidos: "
-                    + String.join(", ", java.util.Arrays.stream(Severity.values()).map(Enum::name).toList()));
+            errors.add(prefix(number) + "severity: valor no válido '" + record.getSeverity() + "'. Valores permitidos: "
+                    + names(Severity.values()));
         }
-        for (ErrorDetail e : cvssValidator.validate(record.cvssVersion(), record.vector(), record.baseScore(), severity)) {
-            // Si la severidad no se pudo leer, ya se informó arriba: no repetir «la severidad es obligatoria»
-            if (severityGiven && severity == null && e.field().equals("severity")) {
+        for (ErrorDetail e : cvssValidator.validate(record.getCvssVersion(), record.getVector(), record.getBaseScore(), severity)) {
+            if (severityGiven && severity == null && e.getField().equals("severity")) {
                 continue;
             }
-            errors.add(prefix(number) + e.field() + ": " + e.message());
+            errors.add(prefix(number) + e.getField() + ": " + e.getMessage());
         }
+    }
+
+    private String names(Enum<?>[] values) {
+        String text = "";
+        for (Enum<?> value : values) {
+            text = text.isEmpty() ? value.name() : text + ", " + value.name();
+        }
+        return text;
     }
 
     private void checkStatus(int number, String status, List<String> errors) {
@@ -138,7 +136,18 @@ public class ImportValidator {
             errors.add(prefix(number) + "status: es obligatorio");
         } else if (parseStatus(status) == null) {
             errors.add(prefix(number) + "status: valor no válido '" + status + "'. Valores permitidos: "
-                    + String.join(", ", java.util.Arrays.stream(VulnerabilityStatus.values()).map(Enum::name).toList()));
+                    + names(VulnerabilityStatus.values()));
+        }
+    }
+
+    private void checkReferences(int number, List<String> urls, List<String> errors) {
+        if (urls == null) {
+            return;
+        }
+        for (String url : urls) {
+            if (url != null && url.trim().length() > 500) {
+                errors.add(prefix(number) + "references: cada referencia admite como máximo 500 caracteres");
+            }
         }
     }
 

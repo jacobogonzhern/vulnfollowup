@@ -7,14 +7,6 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Configuración de Swagger / OpenAPI.
- *
- * Swagger UI (https://localhost:8443/swagger-ui/index.html) muestra dos definiciones:
- *  - "Contrato API (A06)": el contrato acordado con web y Android (docs/api/openapi.yaml).
- *  - "API implementada": la que springdoc genera sola a partir de los controladores.
- * Cuando las dos coincidan, el backend cumple el contrato.
- */
 @Configuration
 @OpenAPIDefinition(
         info = @Info(

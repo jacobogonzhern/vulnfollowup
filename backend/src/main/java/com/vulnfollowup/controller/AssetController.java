@@ -28,11 +28,6 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 
-/**
- * Endpoints de activos, tal como están en el contrato de la A06.
- * Lectura: ADMIN, ANALYST y VIEWER. Escritura: solo ADMIN y ANALYST (@PreAuthorize).
- * No hay DELETE: los activos solo se desactivan.
- */
 @RestController
 @RequestMapping("/api/assets")
 @Tag(name = "Assets", description = "Asset management")
@@ -64,7 +59,7 @@ public class AssetController {
     public ResponseEntity<AssetResponse> create(@Valid @RequestBody AssetRequest request) {
         AssetResponse created = assetService.create(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").buildAndExpand(created.id()).toUri();
+                .path("/{id}").buildAndExpand(created.getId()).toUri();
         return ResponseEntity.created(location).body(created);
     }
 
@@ -77,6 +72,6 @@ public class AssetController {
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasAnyRole('ADMIN', 'ANALYST')")
     public AssetResponse changeStatus(@PathVariable Long id, @Valid @RequestBody AssetStatusRequest request) {
-        return assetService.changeStatus(id, request.status());
+        return assetService.changeStatus(id, request.getStatus());
     }
 }
