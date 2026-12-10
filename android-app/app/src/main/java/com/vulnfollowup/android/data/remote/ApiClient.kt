@@ -5,7 +5,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 /**
  * Separo aquí la configuración de red para no acoplarla a las pantallas.
- * Espero al contrato de A06 para añadir la URL real, los endpoints y los DTO.
+ * Conservo la factoría común; el contrato de login A06 se implementa en AuthApi.
  */
 object ApiClient {
     // Uso un dominio reservado .invalid para indicar que aún no hay un backend configurado.
@@ -23,5 +23,5 @@ object ApiClient {
         .build()
 }
 
-/** Dejo el servicio sin métodos hasta conocer el contrato de A06. */
+/** Conservo el servicio del esqueleto; AuthApi contiene el endpoint de login de C03. */
 interface VulnFollowUpApi

@@ -1,3 +1,40 @@
+# C03 — Android login
+
+## Run
+
+Open `android-app/` in Android Studio. Keep the SDK and JDK requirements recorded in the historical C01 section below. Synchronise Gradle and run `app` on an emulator.
+
+The DEBUG build calls `http://10.0.2.2:8080/api/auth/login`. `10.0.2.2` means the host computer from the Android emulator; `localhost` would mean the emulator itself. Start the real backend with A05 when available and use its documented test account. No real credentials are included here.
+
+HTTP is allowed only for `10.0.2.2` in DEBUG through a scoped network security configuration. RELEASE keeps HTTPS and an intentionally unconfigured `.invalid` URL. A physical device needs an agreed reachable HTTPS endpoint; this delivery has not configured one.
+
+## Contract and dependencies
+
+I follow LoginRequest and LoginResponse in A06 commit `f0511d79d05082c250e01f6df9537c53983655ac`: POST `/api/auth/login`, username/password, then token/tokenType/expiresIn/user. C01 and A06 were not merged into main when this branch was created. This branch is based on C01; review C01 first and rebase C03 after its merge. A06 changes or incomplete backend responses require agreement with the backend author.
+
+The app opens on the login form. Successful authentication shows the existing empty Home screen, username and role, with About navigation and logout. This does not implement C06 lists or backend role enforcement.
+
+## Session and error handling
+
+I keep the token only in ViewModel memory and outside the UI state. There is no disk persistence, refresh token or automatic login after process death. Logout clears the session and cancels the outstanding call. I clear the password on success or failure and ignore late results after cancellation. I never log credentials or backend error bodies. A successful response must contain a nonempty token, Bearer tokenType, positive expiresIn and an active user with a supported role.
+
+The form handles missing fields, username longer than 50 characters, loading, 401, connection failure, other HTTP failures and incomplete responses. Duplicate submission is disabled while loading. Passwords are masked and are sent unchanged; only the username is trimmed.
+
+## Verification
+
+```text
+./gradlew testDebugUnitTest assembleDebug lintDebug
+./gradlew connectedDebugAndroidTest
+```
+
+Unit tests use fake repository callbacks and fake Retrofit calls; the request test checks HTTP method, route and exact JSON fields. Instrumented tests simulate the network boundary to exercise validation, loading, credentials error, success, About navigation and logout. Simulated tests do not demonstrate interoperability with A05.
+
+The actual execution status and limitations will be recorded in `../docs/evidencias/C03/` after verification. Do not treat the existence of a test as proof that it passed.
+
+---
+
+# Historical C01 documentation (scope and results before C03)
+
 # VulnFollowUp · Android · C01
 
 Esqueleto Android de la semana del 19 al 25 de octubre de 2026 (issue #26).

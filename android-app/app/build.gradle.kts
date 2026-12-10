@@ -20,7 +20,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Uso 10.0.2.2 para llegar al ordenador anfitrión desde el emulador.
+            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8080/\"")
+        }
         release {
+            // La URL de producción queda pendiente; release no habilita HTTP en claro.
+            buildConfigField("String", "API_BASE_URL", "\"https://vulnfollowup.invalid/\"")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -33,6 +39,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
