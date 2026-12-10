@@ -59,5 +59,6 @@ class LoginViewModel(private val repository: LoginRepository = RetrofitLoginRepo
         session = null
         state.value = LoginUiState()
     }
+    fun authorizationHeader(): String? = session?.token?.let { "Bearer $it" }
     override fun onCleared() { logout() }
 }

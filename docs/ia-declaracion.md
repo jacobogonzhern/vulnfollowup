@@ -1,5 +1,9 @@
 # Declaración de uso de inteligencia artificial
 
+## Actualización C06/C07 — 17/11/2026
+
+He utilizado OpenAI Codex/ChatGPT para preparar listado, filtros, detalle, repositorios, pruebas y documentación Android. Codex ejecutó desde Android Studio la compilación, las 25 pruebas unitarias (12 nuevas), 8 instrumentadas (5 nuevas) y lint (0 errores, 17 avisos). Los datos de demostración son sintéticos. La conexión real con A09 y la revisión humana siguen pendientes. Los resultados se recogen en docs/evidencias/C06-C07/; no atribuyo al alumno comprobaciones realizadas por la herramienta.
+
 Registro de cada uso de herramientas de IA durante el proyecto: qué herramienta, para qué y qué revisamos o corregimos nosotros.
 
 | Fecha | Herramienta | Para qué la usamos | Qué revisamos o corregimos |
