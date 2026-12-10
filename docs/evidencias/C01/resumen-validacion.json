@@ -1,0 +1,17 @@
+{
+  "unit": {
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "device": {
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": "0 errors, 18 warnings",
+  "apk_sha256": "76a4c4a954b3d189ddad1bc46e99f06dc6e48b63d3bf0ae614398580bbb91692",
+  "device_name": "Medium Phone API 37.0 (Android 17)"
+}
