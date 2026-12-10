@@ -1,0 +1,17 @@
+{
+  "result": "PASS",
+  "nodes": 9,
+  "flows": 9,
+  "lanes": 3,
+  "checks": [
+    "XML parseable",
+    "IDs and references",
+    "DI node coverage",
+    "paths reach end"
+  ],
+  "pending": [
+    "BPMN editor import",
+    "team semantic review"
+  ],
+  "executable": false
+}
