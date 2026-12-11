@@ -193,7 +193,7 @@ vulnfollowup/
 
 ## UI/UX Design & Prototypes
 
-The interface design (wireframes v1 and style guide) is in Figma: [VulnFollowUp - Wireframes v1 - Guía de estilo](https://www.figma.com/design/d6ihvDIIHMm8H0CgHEMNnD/VulnFollowUp---Wireframes-v1---Gu%C3%ADa-de-estilo).
+The interface design (wireframes v1 and style guide) is in Figma: [VulnFollowUp - Wireframes v1 - Guía de estilo](https://www.figma.com/design/d6ihvDIIHMm8H0CgHEMnnD/VulnFollowUp---Wireframes-v1---Gu%C3%ADa-de-estilo?node-id=1-2&t=oVh7ieWAhy3YASUu-1).
 
 A static backup of the wireframes (PNG export) is in [`docs/ui/`](docs/ui/), so it can be checked without access to Figma.
 
