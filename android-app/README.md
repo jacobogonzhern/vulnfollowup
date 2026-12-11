@@ -4,9 +4,9 @@
 
 Open `android-app/` in Android Studio. Keep the SDK and JDK requirements recorded in the historical C01 section below. Synchronise Gradle and run `app` on an emulator.
 
-The DEBUG build calls `http://10.0.2.2:8080/api/auth/login`. `10.0.2.2` means the host computer from the Android emulator; `localhost` would mean the emulator itself. Start the real backend with A05 when available and use its documented test account. No real credentials are included here.
+The DEBUG build calls `https://10.0.2.2:8443/api/auth/login`. `10.0.2.2` means the host computer from the Android emulator; `localhost` would mean the emulator itself. Start the backend over HTTPS (port `8443`) and install the exported development certificate (`vulnfollowup.cer`) as a user CA on the emulator (or, for local HTTP-only testing, start the backend with `SSL_ENABLED=false` and `SERVER_PORT=8080` and adjust `API_BASE_URL` / `network_security_config.xml`). No real credentials are included here.
 
-HTTP is allowed only for `10.0.2.2` in DEBUG through a scoped network security configuration. RELEASE keeps HTTPS and an intentionally unconfigured `.invalid` URL. A physical device needs an agreed reachable HTTPS endpoint; this delivery has not configured one.
+In debug, `network_security_config.xml` trusts system and user-installed certificates for `10.0.2.2` over HTTPS (cleartext HTTP is disabled). RELEASE keeps HTTPS and an intentionally unconfigured `.invalid` URL. A physical device needs an agreed reachable HTTPS endpoint; this delivery has not configured one.
 
 ## Contract and dependencies
 

@@ -32,6 +32,7 @@ Thumbs.db
 
 # Certificados y claves (HTTPS): cada miembro genera el suyo con backend/ssl/generar-certificado.ps1
 *.p12
+*.cer
 *.pfx
 *.jks
 *.keystore

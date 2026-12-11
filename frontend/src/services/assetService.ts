@@ -69,7 +69,7 @@ export const assetService = {
       const params = Object.fromEntries(
         Object.entries(filters).filter(([_, v]) => v !== '' && v !== undefined)
       );
-      const { data } = await api.get<AssetPage>('/api/assets', { params });
+      const { data } = await api.get<AssetPage>('/assets', { params });
       return data;
     }
 
@@ -100,7 +100,7 @@ export const assetService = {
 
   create: async (asset: AssetRequest): Promise<AssetResponse> => {
     if (!USE_MOCK) {
-      const { data } = await api.post<AssetResponse>('/api/assets', asset);
+      const { data } = await api.post<AssetResponse>('/assets', asset);
       return data;
     }
 
@@ -131,7 +131,7 @@ export const assetService = {
 
   update: async (id: number, asset: AssetRequest): Promise<AssetResponse> => {
     if (!USE_MOCK) {
-      const { data } = await api.put<AssetResponse>(`/api/assets/${id}`, asset);
+      const { data } = await api.put<AssetResponse>(`/assets/${id}`, asset);
       return data;
     }
 
@@ -166,7 +166,7 @@ export const assetService = {
 
   changeStatus: async (id: number, status: AssetStatus): Promise<AssetResponse> => {
     if (!USE_MOCK) {
-      const { data } = await api.patch<AssetResponse>(`/api/assets/${id}/status`, { status });
+      const { data } = await api.patch<AssetResponse>(`/assets/${id}/status`, { status });
       return data;
     }
 

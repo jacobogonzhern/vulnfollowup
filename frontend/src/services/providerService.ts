@@ -5,7 +5,7 @@ import type {
   ProviderReportResponse,
 } from '../types/provider';
 
-// Cambia a false cuando el backend (A12) esté levantado en localhost:8080
+// Cambia a false cuando el backend (A12) esté levantado en https://localhost:8443
 const USE_MOCK = true;
 
 let mockProviders: ProviderResponse[] = [

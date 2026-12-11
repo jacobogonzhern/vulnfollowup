@@ -21,8 +21,8 @@ android {
 
     buildTypes {
         debug {
-            // Uso 10.0.2.2 para llegar al ordenador anfitrión desde el emulador.
-            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8080/\"")
+            // Uso 10.0.2.2 para llegar al ordenador anfitrión desde el emulador (HTTPS en el puerto 8443).
+            buildConfigField("String", "API_BASE_URL", "\"https://10.0.2.2:8443/\"")
         }
         release {
             // La URL de producción queda pendiente; release no habilita HTTP en claro.

@@ -2,7 +2,7 @@
 
 Internal platform to manage and prioritise vulnerabilities. Intermodular project, 2nd year DAM (2026-2027).
 
-> Work in progress. The backend (REST API) is implemented; the web client and the Android app are in separate branches.
+> Work in progress. The backend (REST API) and the web client (`frontend/`) are integrated on `main`; the Android client (`android-app/`) includes login, list, filters and detail on `main` (the status-update screen C11 is on its feature branch).
 
 ## Description
 
@@ -70,13 +70,25 @@ The API only answers over HTTPS (port `8443`); plain HTTP requests are rejected.
 - Browser: accept the warning for `localhost`.
 - `curl`: add `-k` (`--insecure`).
 - Postman: turn off *Settings > General > SSL certificate verification*.
-- Android emulator: the host computer is `10.0.2.2` (already included in the certificate's alternative names).
+- Web client (`frontend/`): Vite proxies `/api` to `https://localhost:8443` (`secure: false` for the self-signed dev certificate). Backend CORS also allows `http://localhost:5173`.
+- Android emulator: the host computer is `https://10.0.2.2:8443` (`10.0.2.2` is already included in the certificate's alternative names; install `backend/ssl/vulnfollowup.cer` as a user CA on the emulator if testing over HTTPS).
 
 How it is configured: `server.ssl.*` in `backend/src/main/resources/application.yml` reads the keystore `backend/ssl/vulnfollowup.p12` (PKCS12). The keystore password comes from `SSL_KEYSTORE_PASSWORD` in `.env`. The `.p12` file and `.env` are in `.gitignore`: **never commit them**. To run without HTTPS on a computer that has no certificate (development only) set `SSL_ENABLED=false`; the API is then served over plain HTTP.
 
-### Android (C01)
+### Web client (`frontend/`)
 
-Open `android-app/` in Android Studio, let Gradle sync, select a device and run the `app` configuration. The skeleton starts without a backend or test credentials.
+From `frontend/` (with Node.js 20+ and the backend running on `https://localhost:8443`):
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. By default `api.ts` sends requests to `/api`, which Vite forwards to `https://localhost:8443` (to point directly to another URL, set `VITE_API_URL`, e.g. `https://localhost:8443/api`).
+
+### Android (`android-app/`)
+
+Open `android-app/` in Android Studio, let Gradle sync, select a device and run the `app` configuration. In `debug`, `API_BASE_URL` points to `https://10.0.2.2:8443/` and `network_security_config.xml` trusts user-installed certificates for `10.0.2.2`. You can also enter the built-in debug demo mode without a backend.
 
 On Windows, from `android-app/`:
 
@@ -184,8 +196,9 @@ vulnfollowup/
 ├── data/                    Test data (JSON) for the initial load and the import
 ├── database/                schema.sql and data.sql (reference copy of the database)
 ├── docs/                    API contract (api/), data model, decisions, sustainability, SGE evidence, technical sheet
-├── android-app/             Android client
-├── desktop-client/          Web / desktop client
+├── android-app/             Android client (Kotlin + Jetpack Compose)
+├── frontend/                Web client (React + TypeScript + Vite)
+├── desktop-client/          Reserved placeholder directory
 ├── docker-compose.yml       PostgreSQL 17
 ├── .env.example             Template of the environment variables
 └── README.md

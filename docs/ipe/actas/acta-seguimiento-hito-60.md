@@ -1,8 +1,8 @@
 # Acta de seguimiento · Hito del 60 %
 
 **Proyecto:** VulnFollowUp · 2.º DAM · Curso 2026-2027
-**Fecha:** [completar]
-**Asistentes:** Jacobo González (backend), Alejandro Hevia (web y UI/UX), Lucas López (Android y documentación) [confirmar]
+**Fecha:** 10/12/2026
+**Asistentes:** Jacobo González (backend), Alejandro Hevia (web y UI/UX), Lucas López (Android y documentación)
 
 ## 1. Estado de las tareas
 
@@ -20,6 +20,6 @@
 
 ## 3. Acuerdos para la entrega del hito (11/12/2026)
 
-- [completar con lo acordado en la reunión]
+- Cerrar la integración en `main` (backend HTTPS, Postman, web y documentación) y revisar el PDF de la memoria antes del cierre.
 - Probar el repositorio con un `git clone` limpio siguiendo el README (backend, Postman y web).
 - Cada miembro entrega su zip `DAM2_vulnfollowup_vdic_…`.

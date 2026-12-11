@@ -13,4 +13,6 @@ keytool -genkeypair -alias vulnfollowup -keyalg RSA -keysize 2048 -storetype PKC
   -keystore $store -storepass $password -keypass $password -validity 365 `
   -dname 'CN=localhost, OU=VulnFollowUp, O=DAM, C=ES' `
   -ext 'SAN=dns:localhost,ip:127.0.0.1,ip:10.0.2.2'
-Write-Host "Certificado creado en $store (válido 365 días)"
+$cer = Join-Path $PSScriptRoot 'vulnfollowup.cer'
+keytool -exportcert -alias vulnfollowup -keystore $store -storepass $password -rfc -file $cer
+Write-Host "Certificado creado en $store (y exportado en $cer, válido 365 días)"
